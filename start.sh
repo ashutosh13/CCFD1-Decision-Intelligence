@@ -44,5 +44,9 @@ docker rm -f ccfd1 >/dev/null 2>&1
 # Private incident rows (if this machine has them) are mounted read-only, never copied into the image.
 [ -d datasets.private ] && PRIVATE="-v $PWD/datasets.private:/private:ro"
 # Only the API key goes into the container, not the other .env values.
-grep '^ANTHROPIC_API_KEY=' .env | docker run -d --name ccfd1 -p "$PORT:8000" -e "PUBLIC_ORIGIN=http://localhost:$PORT" \
-  ${PRIVATE:-} --env-file /dev/stdin "$IMAGE" >/dev/null && echo "Running at http://localhost:$PORT  (stop with ./stop.sh)"
+# (A temp file rather than /dev/stdin, which Docker on Windows cannot open.)
+envfile=.env.container
+trap 'rm -f "$envfile"' EXIT
+grep '^ANTHROPIC_API_KEY=' .env > "$envfile" 2>/dev/null
+docker run -d --name ccfd1 -p "$PORT:8000" -e "PUBLIC_ORIGIN=http://localhost:$PORT" \
+  ${PRIVATE:-} --env-file "$envfile" "$IMAGE" >/dev/null && echo "Running at http://localhost:$PORT  (stop with ./stop.sh)"
