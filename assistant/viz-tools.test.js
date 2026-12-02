@@ -90,14 +90,19 @@ test("unsuitable chart types fall back; unknown tools are refused", () => {
   assert.equal(published.show_chart({ chart_type: "bar", tool: "eval", tool_input: {} }).status, "error");
 });
 
-test("published layer: township counts work; hour / apparatus metrics are reported unavailable", () => {
+test("published layer: township and apparatus metrics work; hour / day / date metrics are reported unavailable", () => {
   const t = published.cad_metric("by_township");
   assert.equal(t.status, "verified");
   assert.equal(t.result.rows.reduce((a, r) => a + r.incidents, 0), GIS.incidentPoints.length);
-  for (const m of ["by_hour", "apparatus", "logansport_fire"]) {
+  // the published response layer (shared/cad-gis.js incidentResponse) carries apparatus and durations
+  for (const m of ["apparatus", "logansport_fire", "time_on_call"]) assert.equal(published.cad_metric(m).status, "verified", m);
+  // ...but no clock times or dates
+  for (const m of ["by_hour", "by_day_of_week"]) {
     const o = published.cad_metric(m);
     assert.equal(o.status, "error"); assert.equal(o.unavailable, true);
   }
+  const d = published.cad_metric("summary", { start: "2026-01-01" });
+  assert.equal(d.status, "error"); assert.equal(d.unavailable, true);
 });
 
 test("no record-level fields leave cad_metric", () => {

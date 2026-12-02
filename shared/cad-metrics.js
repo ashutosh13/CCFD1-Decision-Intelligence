@@ -160,19 +160,43 @@
       if (inc) { inc.units.push(u); inc.orgs.add(u.org); if (u.isApparatus) inc.unitKeys.add(u.key); }
       return u;
     });
-    return finish({meta: detail.meta || {}, incidents, units, hasDetail: true});
+    return finish({meta: detail.meta || {}, incidents, units, hasDetail: true, hasResponse: true});
   }
 
   /* Fallback when the detailed file is not present (e.g. the published site): the de-identified
      CCFD1 layer from shared/cad-gis.js - location and category only. Every other metric is N/A. */
   function fromPublished(gis) {
-    const incidents = gis.records().map((r, i) => ({
-      i, id: r.id != null ? r.id : null, datetime: null, date: null, hour: null, dow: null, type: null,
-      category: r.category, disposition: null, lat: r.lat, lng: r.lng, located: true, coordStatus: null,
-      sourceGroups: null, township: r.township, townshipSource: r.townshipSource, area: areaOf(r.township, true),
-      units: [], orgs: new Set([HOME_AGENCY]), unitKeys: new Set()
-    }));
-    return finish({meta: {period: null, published: true, unlocated: gis.incidentsTotal - incidents.length}, incidents, units: [], hasDetail: false});
+    const units = [], seenOrg = new Set();
+    const incidents = gis.records().map((r, i) => {
+      const inc = {
+        i, id: r.id != null ? r.id : null, datetime: null, date: null, hour: null, dow: null, type: null,
+        category: r.category, disposition: null, lat: r.lat, lng: r.lng, located: true, coordStatus: null,
+        sourceGroups: null, township: r.township, townshipSource: r.townshipSource, area: areaOf(r.township, true),
+        units: [], orgs: new Set([HOME_AGENCY]), unitKeys: new Set()
+      };
+      /* Optional response layer (gis.incidentResponse): apparatus with durations and minute offsets
+         from the call's first dispatch. No clock times, so dispatch/onscene/clear stay null. */
+      if (r.response) {
+        const [orgs, rows] = r.response;
+        orgs.forEach(o => { inc.orgs.add(o); seenOrg.add(o); });
+        rows.forEach(([org, unit, responseS, commitMin, sceneMin, dOff, cOff, bf]) => {
+          const u = {
+            j: units.length, incidentId: null, unit, org, recordType: "unit", temp: false,
+            dispatch: null, enroute: null, onscene: null, clear: null, backfilled: bf ? "D" : "",
+            responseS, commitmentMin: commitMin, anomalies: "", qa: null, key: org + "|" + unit, isApparatus: true,
+            commitValid: commitMin != null && dOff != null && cOff != null, responseValid: responseS != null,
+            sceneMin, dispatchMs: dOff != null ? dOff * 60000 : null, clearMs: cOff != null ? cOff * 60000 : null
+          };
+          units.push(u); inc.units.push(u); inc.orgs.add(org); inc.unitKeys.add(u.key);
+        });
+      }
+      return inc;
+    });
+    /* An agency with agency rows but no apparatus still needs one entry for the Agency filter. */
+    const withApparatus = new Set(units.map(u => u.org));
+    seenOrg.forEach(org => { if (!withApparatus.has(org)) units.push({j: units.length, unit: org, org, recordType: "agency_summary", key: org + "|" + org, isApparatus: false, backfilled: "", anomalies: ""}); });
+    const hasResponse = incidents.some((x, i) => gis.records()[i].response);
+    return finish({meta: {period: null, published: true, unlocated: gis.incidentsTotal - incidents.length}, incidents, units, hasDetail: false, hasResponse});
   }
 
   function finish(ds) {
@@ -268,7 +292,7 @@
     return {
       incidents: incs.length, byCategory: byCat, byArea, located,
       outsidePctOfAll: pct(byArea.outside, incs.length), outsidePctOfLocated: pct(byArea.outside, located),
-      apparatusResponses: ds.hasDetail ? rows.length : null,
+      apparatusResponses: ds.hasResponse ? rows.length : null,
       avgResponseMin: mean(resp), medianResponseMin: median(resp), responseN: resp.length,
       avgCallMin: mean(calls), medianCallMin: median(calls), callsWithTimes: calls.length,
       dispatchBackfilledPct: pct(rows.filter(u => u.backfilled.includes("D")).length, rows.length)

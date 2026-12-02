@@ -97,13 +97,34 @@ test("coverage bands from travel-time polygons; unlocated incidents reported sep
   assert.ok(Math.abs(c.rows[2].cumulativePct - 200 / 3) < 1e-9);
 });
 
-test("published fallback: location + category only, everything else N/A", () => {
-  const p = M.fromPublished(GIS);
+test("published fallback without a response layer: location + category only, everything else N/A", () => {
+  const bare = Object.assign({}, GIS, {records: () => GIS.records().map(r => Object.assign({}, r, {response: undefined}))});
+  const p = M.fromPublished(bare);
   assert.equal(p.incidents.length, GIS.incidentPoints.length);
+  assert.equal(p.hasResponse, false);
   const s = M.summary(p, p.incidents, {});
   assert.equal(s.apparatusResponses, null);
   assert.equal(s.avgCallMin, null);
   assert.equal(M.byHour(p, p.incidents).missing, p.incidents.length);
+});
+
+test("published response layer: one entry per point, durations only, no clock times", () => {
+  assert.equal(GIS.incidentResponse.length, GIS.incidentPoints.length);
+  const p = M.fromPublished(GIS);
+  assert.equal(p.hasResponse, true);
+  assert.equal(p.hasDetail, false);
+  for (const [orgs, rows] of GIS.incidentResponse) {
+    assert.ok(Array.isArray(orgs) && orgs.every(o => typeof o === "string"));
+    for (const r of rows) {
+      assert.equal(r.length, 8);
+      r.slice(2, 7).forEach(v => assert.ok(v === null || typeof v === "number"));   // no timestamps or dates
+    }
+  }
+  const s = M.summary(p, p.incidents, {});
+  assert.equal(s.apparatusResponses, GIS.incidentResponse.reduce((n, x) => n + x[1].length, 0));
+  assert.ok(s.avgCallMin > 0 && s.avgResponseMin > 0);
+  assert.equal(M.byHour(p, p.incidents).missing, p.incidents.length);   // still no hours
+  assert.ok(p.incidents.every(x => x.orgs.has(M.HOME_AGENCY)));
 });
 
 test("run(): named metrics for tools", () => {
@@ -129,4 +150,12 @@ test("real CAD extract reproduces the dashboard's verified CCFD1 facts", {skip: 
   const pub = {M: 0, F: 0, V: 0, O: 0}; GIS.incidentPoints.forEach(p => pub[p[2]]++);
   const mine = {M: 0, F: 0, V: 0, O: 0}; incs.filter(x => x.located).forEach(x => mine[x.category]++);
   assert.deepEqual(mine, pub);
+  // the published response layer reproduces the detail apparatus metrics for the mapped CCFD1 incidents
+  const pubDs = M.fromPublished(GIS), loc = incs.filter(x => x.located);
+  const d = M.summary(real, loc, {}), q = M.summary(pubDs, pubDs.incidents, {});
+  assert.equal(q.apparatusResponses, d.apparatusResponses);
+  assert.equal(q.responseN, d.responseN);
+  assert.equal(q.callsWithTimes, d.callsWithTimes);
+  assert.ok(Math.abs(q.avgResponseMin - d.avgResponseMin) < 1e-9);
+  assert.ok(Math.abs(q.avgCallMin - d.avgCallMin) < 0.1);   // offsets rounded to 0.1 min
 });

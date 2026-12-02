@@ -340,8 +340,9 @@ async function load(){
     DS = M.fromPublished(G);
     DEFAULTS.agency = "";
     $("#banner").className = "banner public";
-    $("#banner").innerHTML = `<b>Published layer only.</b> The detailed CAD file (<code>data/cad-gis-detail.json</code>) is not on this site, so only CCFD1 incident locations and categories are available. ` +
-      `Times, dates, apparatus and agencies show N/A. Run <code>python pipeline/build_gis_detail.py</code> and open the page from a local server to see the full analysis.`;
+    $("#banner").innerHTML = `<b>Published layer only.</b> The detailed CAD file (<code>data/cad-gis-detail.json</code>) is not on this site, so CCFD1 incident locations and categories` +
+      (DS.hasResponse ? `, plus the responding fire/EMS agencies and apparatus with their response, scene and committed minutes, are shown. Dates, clock times and incident types show N/A (not published).` : ` only are available. Times, dates, apparatus and agencies show N/A.`) +
+      ` Run <code>python pipeline/build_gis_detail.py</code> and open the page from a local server to see the full analysis.`;
     $("#mapTag").textContent = "Published layer";
   }
   $("#subtitle").textContent = `CCFD1 incidents, apparatus and coverage · ${G.cadPeriod}`;
@@ -370,7 +371,7 @@ function buildFilters(){
   $("#fGroup").innerHTML = opt("", "All") + M.CATEGORY_ORDER.filter(c => DS.incidents.some(x => x.category === c))
     .map(c => opt(c, c === "M" ? `${EMS_LABEL}` : M.CATEGORY_LABEL[c])).join("");
   // Agency: orgs from unit-response data, grouped by record type
-  if (D){
+  if (DS.hasResponse){
     const kind = {};
     DS.units.forEach(u => { const k = u.recordType === "law_enforcement" ? "Law enforcement" : u.recordType === "towing" ? "Towing" : "Fire / EMS";
       (kind[u.org] ||= {})[k] = ((kind[u.org] || {})[k] || 0) + 1; });
@@ -396,7 +397,7 @@ function buildFilters(){
 /* Unit options narrow to the chosen agency (apparatus only; agency rows are not apparatus). */
 function fillUnits(){
   const sel = $("#fUnit"), keep = sel.value;
-  if (!DS.hasDetail){ disable(sel, "No apparatus in the published layer."); return; }
+  if (!DS.hasResponse){ disable(sel, "No apparatus in the published layer."); return; }
   const ag = $("#fAgency").value;
   const list = [...DS.options.units].filter(([k]) => !ag || k.startsWith(ag + "|"))
     .sort((a, b) => a[0].localeCompare(b[0]));
@@ -548,6 +549,10 @@ function unitTable(inc){
   if (!rows.length) return "";
   const t = s => s ? s.slice(11) : "";
   const other = inc.units.length - rows.length;
+  if (!DS.hasDetail) return `<table><thead><tr><th>Unit</th><th>Resp.</th><th>Scene</th><th>Comm.</th></tr></thead><tbody>` +
+    rows.map(u => `<tr><td>${esc(u.unit)} <span style="color:var(--muted)">${esc(u.org)}</span>${u.backfilled.includes("D") ? "*" : ""}</td>` +
+      `<td>${u.responseValid ? (u.responseS / 60).toFixed(1) : ""}</td><td>${u.sceneMin != null ? Math.round(u.sceneMin) : ""}</td><td>${u.commitValid ? Math.round(u.commitmentMin) : ""}</td></tr>`).join("") +
+    `</tbody></table><p>* dispatch time backfilled in CAD. Minutes: response = dispatch → on scene, scene = on scene → clear, committed = dispatch → clear. Blank = excluded (missing or out-of-order times).</p>`;
   return `<table><thead><tr><th>Unit</th><th>Dispatched</th><th>On scene</th><th>Cleared</th><th>Resp.</th><th>Comm.</th></tr></thead><tbody>` +
     rows.map(u => {
       const flags = [u.backfilled.includes("D") ? "dispatch time backfilled in CAD" : "", u.anomalies ? "out-of-order times: " + u.anomalies : "", u.recordType === "agency_summary" ? "agency row (not an apparatus)" : ""].filter(Boolean).join("; ");
@@ -569,12 +574,12 @@ function openPop(rec, cx, cy){
     rows.push(["Township", x.township ? short(x.township) + " Twp." + (x.townshipSource === "location" ? " (from location)" : "") : "Outside township boundaries"]);
     rows.push(["Service area", M.AREA_LABEL[x.area]]);
     rows.push(["Location", `${x.lat}, ${x.lng}${DS.hasDetail ? "" : " (rounded ~100 m)"}`]);
-    if (x.orgs.size && DS.hasDetail) rows.push(["Agencies", [...x.orgs].join(", ")]);
+    if (x.orgs.size && DS.hasResponse) rows.push(["Agencies", [...x.orgs].join(", ")]);
     if (x.disposition) rows.push(["Disposition", x.disposition]);
     h += `<div class="inc"><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${unitTable(x)}</div>`;
   });
   if (here.length > 25) h += `<p style="padding:0 12px 10px">…and ${num(here.length - 25)} more. Zoom in or filter to narrow.</p>`;
-  if (!DS.hasDetail) h += `<p style="padding:0 12px 10px">Published layer: incident ID, date/time, type, agency and apparatus are not available.</p>`;
+  if (!DS.hasDetail) h += `<p style="padding:0 12px 10px">Published layer: incident ID, date/time and type are not published.${DS.hasResponse ? " Apparatus times are durations only (minutes)." : " Agency and apparatus are not available."}</p>`;
   pop.innerHTML = h; placePop(cx, cy);
 }
 /* station popup: the station is not an incident, so it is never filtered or counted */
@@ -849,7 +854,7 @@ function renderKPIs(f, s){
   const role = f.township && f.township !== "__outside__" ? (G.ROLES[G.townships.features.find(x => x.properties.name === f.township).properties.role] || {}).label : "";
   const card = (label, value, src, {primary, na, sw} = {}) =>
     `<div class="kpi${primary ? " primary" : ""}"><span class="label">${sw ? `<i class="sw" style="background:${sw}"></i>` : ""}${esc(label)}</span><span class="value${na ? " na" : ""}">${esc(value)}</span><span class="src">${esc(src)}</span></div>`;
-  const D = DS.hasDetail, n = s.incidents;
+  const D = DS.hasResponse, n = s.incidents;
   $("#kpis").innerHTML =
     card("Incidents shown", num(n), scopeText(f), {primary: true}) +
     card(EMS_LABEL, num(s.byCategory.M), n ? fmtPct(s.byCategory.M / n * 100) + " of incidents shown" : "No incidents", {sw: CAT("M").color}) +
@@ -894,7 +899,7 @@ function renderDow(){
 
 function renderTime(f){
   const box = $("#cTimeBody");
-  if (!DS.hasDetail) { box.innerHTML = naBox("N/A: apparatus timestamps are not in the published layer."); return; }
+  if (!DS.hasResponse) { box.innerHTML = naBox("N/A: apparatus timestamps are not in the published layer."); return; }
   const t = M.timeOnCall(DS, CURRENT, f), c2 = ["M", "F"];
   if (!t.M.callsWithTimes && !t.F.callsWithTimes) { box.innerHTML = naBox("No EMS or Fire calls with valid apparatus times match these filters."); return; }
   const lab = c => c === "M" ? EMS_LABEL : "Fire / hazard";
@@ -910,7 +915,7 @@ function renderTime(f){
 }
 
 function renderOutside(f){
-  const box = $("#cOutBody"), o = M.outsideArea(DS, CURRENT, f), D = DS.hasDetail;
+  const box = $("#cOutBody"), o = M.outsideArea(DS, CURRENT, f), D = DS.hasResponse;
   const tile = (l, v, s, na) => `<div class="tile"><span>${esc(l)}</span><b class="${na ? "na" : ""}">${esc(v)}</b>${s ? `<small>${esc(s)}</small>` : ""}</div>`;
   const tm = o.time, outCalls = M.CATEGORY_ORDER.reduce((s, c) => s + tm[c].callHours, 0), withT = M.CATEGORY_ORDER.reduce((s, c) => s + tm[c].callsWithTimes, 0);
   let h = `<div class="tiles">` +
@@ -934,7 +939,7 @@ function renderOutside(f){
 
 function renderApparatus(f){
   const box = $("#cAppBody");
-  if (!DS.hasDetail) { box.innerHTML = naBox("N/A: apparatus are not in the published layer."); return; }
+  if (!DS.hasResponse) { box.innerHTML = naBox("N/A: apparatus are not in the published layer."); return; }
   const list = M.apparatus(DS, CURRENT, f);
   if (!list.length) { box.innerHTML = naBox("No apparatus responses match these filters."); return; }
   const sorted = [...list].sort((a, b) => (b[RANK] || 0) - (a[RANK] || 0)).slice(0, 12);
@@ -952,7 +957,7 @@ function renderApparatus(f){
 
 function renderLfd(f){
   const box = $("#cLfdBody");
-  if (!DS.hasDetail) { box.innerHTML = naBox("N/A: responding agencies are not in the published layer."); return; }
+  if (!DS.hasResponse) { box.innerHTML = naBox("N/A: responding agencies are not in the published layer."); return; }
   const r = M.mutualAid(DS, f), b = r.buckets, A = b.insideExCity, E = b.cityTownship;
   const tile = (l, v, s, na) => `<div class="tile"><span>${esc(l)}</span><b class="${na ? "na" : ""}">${esc(v)}</b>${s ? `<small>${esc(s)}</small>` : ""}</div>`;
   const withDist = A.withHomeAgency + E.withHomeAgency;
@@ -970,14 +975,14 @@ function renderLfd(f){
 }
 
 function renderNotes(){
-  const D = DS.hasDetail, q = DS.qa;
+  const D = DS.hasDetail, R = DS.hasResponse, q = DS.qa;
   const st = s => `<span class="st ${s}">${{yes: "Source", derived: "Derived", no: "N/A", flag: "Flag"}[s]}</span>`;
   const rows = [
     ["Township", "Incident lat/lng × township polygons", st("derived"), "Point-in-polygon once, at build time (pipeline/build_gis_detail.py), against the simplified boundaries in shared/cad-gis.js. Coordinates unchanged."],
     ["Incident type", D ? "event_type" : "-", st(D ? "yes" : "no"), "Raw CAD event type, as recorded."],
     ["Service / call group", "event_type → category table", st("derived"), "The dashboard's existing category per event type (shared/cad-metrics.js EVENT_TYPE_CATEGORY). Types not in that table are 'Not yet classified'."],
-    ["Agency / organization", D ? "unit_org" : "-", st(D ? "yes" : "no"), "Incident matches if any response row has that agency (apparatus or agency row)."],
-    ["Unit / apparatus", D ? "unit_id + unit_org (record_type = unit)" : "-", st(D ? "yes" : "no"), "Apparatus rows only; names as recorded."],
+    ["Agency / organization", R ? "unit_org" : "-", st(R ? "yes" : "no"), "Incident matches if any response row has that agency (apparatus or agency row)."],
+    ["Unit / apparatus", R ? "unit_id + unit_org (record_type = unit)" : "-", st(R ? "yes" : "no"), "Apparatus rows only; names as recorded."],
     ["Inside / outside", "township → service area", st("derived"), "Inside = Clay, Noble, Eel (district) + Washington (contract). Same definition as the dashboard's published counts."],
     ["Date range", D ? "create_datetime (date)" : "-", st(D ? "yes" : "no"), "Incident creation date."],
     ["Day of week / hour", D ? "day_of_week, hour_of_day" : "-", st(D ? "yes" : "no"), "From incident creation time (extractor fields)."]

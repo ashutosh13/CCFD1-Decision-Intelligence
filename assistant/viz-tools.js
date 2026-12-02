@@ -43,7 +43,8 @@
   const AREAS = ["inside", "district", "contract", "outside", "unknown"];
   const AREA_NAME = { inside: "Inside CCFD1 service area (district + Washington contract)", ...Metrics.AREA_LABEL };
   const AGENCY_NAME = code => (Metrics.AGENCY[code] ? Metrics.AGENCY[code].name : code);
-  const NEEDS_DETAIL = ["by_hour", "by_day_of_week", "time_on_call", "apparatus", "logansport_fire"];
+  const NEEDS_DETAIL = ["by_hour", "by_day_of_week"];                    // clock times: local detail file only
+  const NEEDS_RESPONSE = ["time_on_call", "apparatus", "logansport_fire"];  // also on the published response layer
   const CAD_METRICS = ["summary", "by_hour", "by_day_of_week", "by_township", "by_category", "outside_area", "time_on_call", "apparatus", "logansport_fire"];
 
   function cadFilters(ds, fi) {
@@ -104,15 +105,21 @@
       if (!CAD_METRICS.includes(metric)) return fail(`metric must be one of ${CAD_METRICS.join(", ")}`);
       const { f, used, errs } = cadFilters(CAD, filters);
       if (errs.length) return fail(errs.join("; "));
-      const detailFilter = f.start || f.end || f.dow || f.hourFrom != null || f.hourTo != null || (f.agency !== Metrics.HOME_AGENCY);
-      if (!CAD.hasDetail && (NEEDS_DETAIL.includes(metric) || detailFilter))
+      const detailFilter = f.start || f.end || f.dow || f.hourFrom != null || f.hourTo != null;
+      const responseFilter = f.agency !== Metrics.HOME_AGENCY || !!f.unit;
+      if ((!CAD.hasDetail && (NEEDS_DETAIL.includes(metric) || detailFilter)) ||
+          (!CAD.hasResponse && (NEEDS_RESPONSE.includes(metric) || responseFilter)))
         return fail("Unavailable: this metric needs the detailed CAD file (data/cad-gis-detail.json), which is not on this site. " +
-          "Only CCFD1 incident locations and categories are published here; hour, day, date, agency, apparatus and timing metrics are not available.",
+          (CAD.hasResponse
+            ? "The published layer has CCFD1 incident locations, categories, responding agencies and apparatus durations, but no dates or clock times; hour, day and date metrics are not available."
+            : "Only CCFD1 incident locations and categories are published here; hour, day, date, agency, apparatus and timing metrics are not available."),
           { unavailable: true });
       const period = CAD.meta && Array.isArray(CAD.meta.period) ? `${CAD.meta.period[0].slice(0, 10)} to ${CAD.meta.period[1].slice(0, 10)}` : "Sep 16, 2025 to Sep 16, 2026";
       const incs = Metrics.filterIncidents(CAD, f);
       const notes = [];
       if (!CAD.hasDetail) notes.push(`Published layer only: ${CAD.meta.unlocated || 0} CCFD1 incidents without a CAD location are not included.`);
+      if (!CAD.hasDetail && CAD.hasResponse && (NEEDS_RESPONSE.includes(metric) || responseFilter))
+        notes.push("Published layer: only CCFD1 incidents are included, so other agencies' figures cover only the CCFD1 calls they also responded to.");
       const qa = CAD.qa || {};
       const timingNote = () => {
         if (qa.apparatusRows) notes.push(`Dispatch time was back-filled for ${r1(qa.dispatchBackfilled / qa.apparatusRows * 100)}% of apparatus rows; ` +
@@ -135,7 +142,7 @@
             outside_pct_of_located: r1(s.outsidePctOfLocated),
             apparatus_responses: s.apparatusResponses, median_response_min: r1(s.medianResponseMin), avg_response_min: r1(s.avgResponseMin),
             responses_with_valid_times: s.responseN, median_call_min: r1(s.medianCallMin), calls_with_times: s.callsWithTimes };
-          if (CAD.hasDetail) timingNote();
+          if (CAD.hasResponse) timingNote();
           break;
         }
         case "by_hour": {
@@ -167,7 +174,7 @@
         case "time_on_call": {
           const o = metric === "outside_area" ? Metrics.outsideArea(CAD, incs, f) : null;
           const t = o ? o.time : Metrics.timeOnCall(CAD, incs, f);
-          const time = CAD.hasDetail ? Metrics.CATEGORY_ORDER.filter(c => t[c].calls).map(c => ({ category: CAT_NAME(c), calls: t[c].calls,
+          const time = CAD.hasResponse ? Metrics.CATEGORY_ORDER.filter(c => t[c].calls).map(c => ({ category: CAT_NAME(c), calls: t[c].calls,
             calls_with_times: t[c].callsWithTimes, call_hours: r1(t[c].callHours), avg_call_min: r1(t[c].avgCallMin),
             apparatus_responses: t[c].apparatusResponses, apparatus_hours: r1(t[c].unitHours) })) : null;
           result = o ? { ...common, level: "incident (counts) and unit response (time)", total_incidents: o.total, located: o.located,
@@ -177,7 +184,7 @@
             outside_time_by_category: time }
             : { ...common, level: "unit response (time) per incident category", total_incidents: incs.length, rows: time };
           result.time_definitions = "call_hours: per incident, first dispatch to last clear of in-scope apparatus. apparatus_hours: sum over apparatus of clear minus dispatch.";
-          if (CAD.hasDetail) timingNote(); else if (o) notes.push("Time on calls is unavailable on the published layer.");
+          if (CAD.hasResponse) timingNote(); else if (o) notes.push("Time on calls is unavailable on the published layer.");
           break;
         }
         case "apparatus": {
