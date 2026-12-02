@@ -3,6 +3,7 @@ WORKDIR /src
 COPY build_site.py index.html config.json ./
 COPY shared ./shared
 COPY assistant ./assistant
+COPY gis-map ./gis-map
 COPY datasets ./datasets
 COPY assets ./assets
 COPY data/facts.json ./data/facts.json

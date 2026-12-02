@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
-PUBLIC_PATHS = ["index.html", "config.json", "shared", "assistant", "datasets", "assets", "data/facts.json"]
+PUBLIC_PATHS = ["index.html", "config.json", "shared", "assistant", "gis-map", "datasets", "assets", "data/facts.json"]
 
 
 def build_site() -> None:

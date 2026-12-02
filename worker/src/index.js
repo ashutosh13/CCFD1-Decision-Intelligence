@@ -9,6 +9,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM_PROMPT } from "./system-prompt.js";
 import { TOOL_SCHEMAS } from "./tool-schemas.js";
+import { VIZ_SYSTEM_PROMPT } from "./viz-system-prompt.js";
+import { VIZ_TOOL_SCHEMAS } from "./viz-tool-schemas.js";
 import Dataset from "../../shared/dataset.js";
 
 export const MODEL = "claude-haiku-5-5";
@@ -26,6 +28,14 @@ export const MAX_QUERY_BYTES = 4 * 1024;
 export const MIN_GROUP_SIZE = 3;
 export const QUERY_LIMIT = { requests: 60, windowSeconds: 600 };
 const TOOL_NAMES = new Set(TOOL_SCHEMAS.map(t => t.name));
+
+/* "Ask CCFD1 AI" panel: POST /viz. Same model, key, origin check, rate limit and validation as the
+   "Ask the data" panel (POST /), with its own fixed system prompt and tool list. Every other path
+   behaves exactly as before. */
+export const VIZ_PATH = "/viz";
+export const VIZ_MAX_BODY_BYTES = 40 * 1024;   // chart answers carry larger tool results
+const VIZ_TOOL_NAMES = new Set(VIZ_TOOL_SCHEMAS.map(t => t.name));
+const VIZ = { system: VIZ_SYSTEM_PROMPT, tools: VIZ_TOOL_SCHEMAS, toolNames: VIZ_TOOL_NAMES, maxBody: VIZ_MAX_BODY_BYTES };
 
 /* ---------- responses ---------- */
 const SAFE = {
@@ -239,8 +249,8 @@ export function buildUpstreamParams(messages, route) {
   return {
     model: MODEL,
     max_tokens: MAX_TOKENS,
-    system: SYSTEM_PROMPT,
-    tools: TOOL_SCHEMAS,
+    system: route ? route.system : SYSTEM_PROMPT,
+    tools: route ? route.tools : TOOL_SCHEMAS,
     output_config: { effort: "low" }, // thinking counts toward max_tokens; low effort keeps answers within 1536
     messages
   };
@@ -284,7 +294,8 @@ export default {
 
     if (!(await checkRateLimit(request, env))) return fail(429, "rateLimited", allowed);
 
-    const route = null;
+    let route = null;   // null = "Ask the data" (unchanged); VIZ = "Ask CCFD1 AI"
+    try { if (new URL(request.url).pathname === VIZ_PATH) route = VIZ; } catch {}
     const raw = await readBody(request, route ? route.maxBody : MAX_BODY_BYTES);
     if (raw.tooLarge) return fail(413, "tooLarge", allowed);
     let body;
