@@ -341,7 +341,7 @@ async function load(){
     DEFAULTS.agency = "";
     $("#banner").className = "banner public";
     $("#banner").innerHTML = `<b>Published layer only.</b> The detailed CAD file (<code>data/cad-gis-detail.json</code>) is not on this site, so CCFD1 incident locations and categories` +
-      (DS.hasResponse ? `, plus the responding fire/EMS agencies and apparatus with their response, scene and committed minutes, are shown. Dates, clock times and incident types show N/A (not published).` : ` only are available. Times, dates, apparatus and agencies show N/A.`) +
+      (DS.hasResponse ? `, plus the responding fire/EMS agencies and apparatus with their response, scene and committed minutes, are shown. Calls by hour and by day of week are shown as whole-period totals. Incident dates, clock times and types are not published, so those filters are not shown.` : ` only are available. Times, dates, apparatus and agencies show N/A.`) +
       ` Run <code>python pipeline/build_gis_detail.py</code> and open the page from a local server to see the full analysis.`;
     $("#mapTag").textContent = "Published layer";
   }
@@ -392,6 +392,8 @@ function buildFilters(){
   const hours = [...Array(24).keys()].map(i => opt(i, String(i).padStart(2, "0") + ":00")).join("");
   if (D){ $("#fHourFrom").innerHTML = opt("", "From: any") + hours; $("#fHourTo").innerHTML = opt("", "To: any") + hours; }
   else { disable($("#fHourFrom"), "No incident times in the published layer."); disable($("#fHourTo"), ""); }
+  // Published layer: hide the filters it can never apply (no incident type, date, weekday or hour on a point)
+  if (!D) ["#fType", "#fStart", "#fDow", "#fHourFrom"].forEach(s => { $(s).closest("label").style.display = "none"; });
   fillUnits();
 }
 /* Unit options narrow to the chosen agency (apparatus only; agency rows are not apparatus). */
