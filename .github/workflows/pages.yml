@@ -59,7 +59,7 @@ jobs:
         uses: actions/checkout@v7
       - if: steps.gate.outputs.go == 'true'
         uses: actions/setup-node@v7
-        with: { node-version: 20, cache: npm, cache-dependency-path: worker/package-lock.json }
+        with: { node-version: 22, cache: npm, cache-dependency-path: worker/package-lock.json }   # wrangler 4 needs Node >= 22
       - if: steps.gate.outputs.go == 'true'
         working-directory: worker
         run: npm ci && npm test
