@@ -45,7 +45,9 @@
     freshThreadBytes: 24000,    // start a fresh thread before the history nears the cap
     maxToolResultChars: 15000,  // the Worker accepts up to 16,000 per tool result
     suggestions: {
-      Historical: ["Show EMS calls by hour", "Which apparatus is busiest?", "Show incidents by township"],
+      // only metrics the published layer answers (hour/weekday need the local detail file); see assistant/suggestions.test.js
+      Historical: ["Which apparatus is busiest?", "Show incidents by township", "Compare average time on medical vs fire calls",
+                   "Show time on outside-area calls by category"],
       Future: ["Compare baseline and Scenario 1 with $250,000 more a year", "Show projected revenue for the next 5 years", "Show projected deficit/surplus under each scenario"]
     }
   };

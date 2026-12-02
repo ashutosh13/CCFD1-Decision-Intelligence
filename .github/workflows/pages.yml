@@ -24,7 +24,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install pytest
       - run: pytest -q pipeline/tests
-      - run: node --test shared/dataset.test.js shared/cad-metrics.test.js assistant/tools.test.js assistant/chart.test.js assistant/viz-tools.test.js
+      - run: node --test shared/dataset.test.js shared/cad-metrics.test.js assistant/tools.test.js assistant/chart.test.js assistant/viz-tools.test.js assistant/suggestions.test.js
       - run: python build_site.py
       - uses: actions/upload-pages-artifact@v5
         with: { path: site }

@@ -1451,8 +1451,8 @@ const ASK = {
   maxToolRounds: 8,                       // the Worker refuses a 9th round trip for one question
   freshThreadBytes: 15000,                // start a new thread before a question would push the body near the Worker's 20 KB cap
   suggestions: ["Which township has the most incidents?", "How does Scenario 3 & 4 compare with the baseline?",
-                "What does a $250,000 funding increase do?", "Chart Fire vs EMS calls by hour of day", "Chart call volume by day of week",
-                "Chart average time on medical vs fire calls", "Chart time on outside-area calls, Fire vs EMS"],
+                "What does a $250,000 funding increase do?", "Chart incidents by hour of day", "Chart revenue and spending by year",
+                "Chart personnel vs contracted cost by year"],   // every bubble must be answerable from published data: assistant/suggestions.test.js
   friendly: {
     network: "I couldn't reach the assistant. Check your connection and try again.",
     busy: "The assistant is getting a lot of questions right now. Please wait a few minutes and try again.",
