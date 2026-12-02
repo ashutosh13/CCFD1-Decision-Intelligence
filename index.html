@@ -83,6 +83,8 @@ dialog.facts .fact b{font-variant-numeric:tabular-nums}
 dialog.facts .fact small{display:block;color:var(--muted)}
 .st{display:inline-block;font-size:10.5px;font-weight:600;padding:0 6px;border-radius:999px;margin-left:6px;color:#fff;background:var(--muted)}
 .st.verified{background:var(--ok)}.st.model_output{background:#B26A00}.st.partner_stated{background:var(--blue)}
+.panel header .maplink{flex:none;font-size:12px;font-weight:600;color:#fff;background:var(--navy-2);padding:4px 10px;border-radius:6px;text-decoration:none;white-space:nowrap}
+.panel header .maplink:hover{background:var(--blue)}
 .body{padding:0 16px 16px;flex:1;display:flex;flex-direction:column;min-height:0}
 .slot{flex:1;min-height:220px;position:relative}
 .slot iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px}
@@ -333,6 +335,30 @@ footer.foot span:last-child{margin-left:auto}
   .topstrip .slot>svg{max-height:380px}
   .mapside .mapnote{margin:0}
 }
+/* "Ask CCFD1 AI" section (assistant/viz-panel.js); scoped to #ai-viz */
+#ai-viz .msgs{max-height:760px}
+#ai-viz .msg.aiviz-answer{max-width:100%;width:100%}
+#ai-viz .aiviz-group{font-size:12px;color:var(--muted);font-weight:600;align-self:center}
+.aiviz-card{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);min-width:0}
+.aiviz-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.aiviz-head h3{margin:0;font-size:14px;font-weight:600;flex:1 1 220px;min-width:0}
+.aiviz-badge{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;color:#fff;background:var(--muted)}
+.aiviz-badge.actual{background:var(--ok)}.aiviz-badge.baseline{background:var(--blue)}.aiviz-badge.scenario,.aiviz-badge.projected{background:#B26A00}
+.aiviz-meta{font-size:12px;color:var(--muted);margin:4px 0 8px;overflow-wrap:anywhere}
+.aiviz-meta b{font-weight:600;color:var(--ink)}
+.aiviz-chart svg{width:100%;height:auto;display:block}
+.aiviz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.aiviz-kpis .kpi .value{font-size:19px}
+.aiviz-table{overflow-x:auto;max-width:100%}
+.aiviz-table table{border-collapse:collapse;font-size:12px;width:100%;font-variant-numeric:tabular-nums}
+.aiviz-table th,.aiviz-table td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.aiviz-table th:first-child{text-align:left;white-space:normal;font-weight:500}
+.aiviz-table thead th{font-weight:600;color:var(--muted)}
+.aiviz-card details{font-size:12px;color:var(--muted);margin-top:6px}
+.aiviz-card summary{cursor:pointer;color:var(--blue)}
+.aiviz-card details ul{margin:4px 0;padding-left:18px}
+.aiviz-map{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:#fff;background:var(--navy-2);padding:4px 10px;border-radius:6px;text-decoration:none}
+.aiviz-map:hover{background:var(--blue)}
 </style>
 </head>
 <body>
@@ -345,12 +371,11 @@ footer.foot span:last-child{margin-left:auto}
     <nav aria-label="Dashboard sections">
       <ul class="nav" id="nav">
         <li><a href="#t-overview" data-tab="t-overview" aria-current="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Overview</a></li>
-        <li><a href="#t-1" data-tab="t-1" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.7 5 3.3 5 1.4 5 3.4-2.2 3.3-5 3.3-5-1.2-5-3.2"/></svg>Scenario 1: Funding</a></li>
-        <li><a href="#t-2" data-tab="t-2" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14v14H5z"/></svg>Scenario 2</a></li>
-        <li><a href="#t-3" data-tab="t-3" aria-current="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.3 2.7-6 6-6s6 2.7 6 6zm12.5 0c0-2-.6-3.8-1.7-5.2A5 5 0 0 1 22 18v1z"/></svg>Scenario 3: Staffing</a></li>
-        <li><a href="#t-4" data-tab="t-4" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Scenario 4: Compensation</a></li>
-        <li><a href="#t-5" data-tab="t-5" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14v14H5z"/></svg>Scenario 5</a></li>
+        <li><a href="#t-1" data-tab="t-1" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.7 5 3.3 5 1.4 5 3.4-2.2 3.3-5 3.3-5-1.2-5-3.2"/></svg>Funding and Revenue</a></li>
+        <li><a href="#t-3" data-tab="t-3" aria-current="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.3 2.7-6 6-6s6 2.7 6 6zm12.5 0c0-2-.6-3.8-1.7-5.2A5 5 0 0 1 22 18v1z"/></svg>Staffing</a></li>
+        <li><a href="#t-4" data-tab="t-4" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Compensation and Benefits</a></li>
         <li id="navAssistant" hidden><a href="#t-6" data-tab="t-6" aria-current="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v12H8l-4 4z"/></svg>Ask the data</a></li>
+        <li id="navVizAssistant" hidden><a href="#t-7" data-tab="t-7" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Ask CCFD1 AI</a></li>
       </ul>
     </nav>
     <div class="side-foot">Prototype for Cass County Fire District No. 1.<br>Figures trace to the project source log.</div>
@@ -388,7 +413,7 @@ footer.foot span:last-child{margin-left:auto}
           <div class="body"><div class="slot" data-slot="funding"></div><div class="legend" id="fundLegend"></div></div>
         </section>
         <section class="panel" id="gis">
-          <header><h2>CCFD1 Service Regions and Call Locations</h2></header>
+          <header><h2>CCFD1 Service Regions and Call Locations</h2><a class="maplink" href="gis-map/">Open Full Map</a></header>
           <div class="body"><div class="slot" data-slot="map"></div></div>
         </section>
       </div>
@@ -457,13 +482,6 @@ footer.foot span:last-child{margin-left:auto}
                 <div class="cchart"><h3 class="ctitle">Recurring revenue by source</h3><div id="srcChart"></div></div>
               </div>
             </div></div></div>
-        </section>
-      </div>
-
-      <div class="tabpane" id="t-2" role="tabpanel" aria-label="Scenario 2" hidden>
-        <section class="panel model" id="scenario-2">
-          <header><h2>Scenario 2</h2></header>
-          <div class="body"></div>
         </section>
       </div>
 
@@ -542,13 +560,6 @@ footer.foot span:last-child{margin-left:auto}
             </div></div></div>
         </section>
       </div>
-      <div class="tabpane" id="t-5" role="tabpanel" aria-label="Scenario 5" hidden>
-        <section class="panel model" id="scenario-5">
-          <header><h2>Scenario 5</h2></header>
-          <div class="body"></div>
-        </section>
-      </div>
-
       <div class="tabpane" id="t-6" role="tabpanel" aria-label="Ask the data" hidden>
         <section class="panel" id="assistant">
           <header><h2>Ask the data</h2></header>
@@ -571,6 +582,23 @@ footer.foot span:last-child{margin-left:auto}
               <div class="vmenu" id="vMenu" role="group" aria-label="Charts from this session"></div>
             </aside>
             </div></div></div>
+        </section>
+      </div>
+      <!-- Ask CCFD1 AI: chat + data-driven charts (assistant/viz-panel.js, assistant/viz-tools.js) -->
+      <div class="tabpane" id="t-7" role="tabpanel" aria-label="Ask CCFD1 AI" hidden>
+        <section class="panel" id="ai-viz">
+          <header><h2>Ask CCFD1 AI</h2><span class="tag">Not connected</span></header>
+          <div class="body">
+            <p class="note" style="margin:0 0 10px">Ask questions about CCFD1 operational, GIS, financial, and scenario data and generate data-driven visualizations.</p>
+            <div class="chat">
+              <div class="msgs" id="aivMsgs" aria-live="polite">
+                <div class="msg bot">Ask about incidents, apparatus, townships, finances, or the scenarios. Charts are drawn from the dashboard's own data and scenario engine; projected values are labelled.</div>
+              </div>
+              <div class="suggest" id="aivSuggest"></div>
+              <form class="ask" id="aivForm"><input id="aivIn" placeholder="Show EMS calls by hour of day" aria-label="Question for Ask CCFD1 AI"><button type="submit">Ask</button></form>
+              <p class="note" style="margin:0">Answers are generated by Claude. Every chart number comes from validated project data or the scenario engine, never from the AI; check cited sources.</p>
+            </div>
+          </div>
         </section>
       </div>
       </div>
@@ -598,6 +626,7 @@ footer.foot span:last-child{margin-left:auto}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/highcharts.js" integrity="sha384-/HGbdmoSlRtfmBzDcqYxyT86040gFFFalhmj92Fry1SKkiqwdovRrxxfj4Fb1isO" crossorigin="anonymous"></script>
 <script src="shared/engine.js"></script>
+<script src="shared/cad-gis.js"></script>
 <script src="shared/dataset.js"></script>
 <script src="assistant/tools.js"></script>
 <script>
@@ -842,18 +871,23 @@ const KPIS=[...document.querySelectorAll(".kpis .kpi")].map(el=>{
 });
 const LAST={staffing:null,funding:null};   // latest engine results, set by the scenario panels below
 let activeTab="t-overview";
+/* Combined result of every scenario tab (funding on top of staffing/compensation). The shared visuals and KPI cards
+   use this, so they do not change when the active tab changes. */
+function combined(){
+  const st=LAST.staffing, fi=LAST.fundingInput||{funding:0,oneTime:false,source:"",pct:0};
+  const r=fundingEngine({funding:fi.funding,oneTime:fi.oneTime,source:fi.source,pct:fi.pct,useStaffing:true,staffingGap:st?st.gap:ENG.BASE_GAP});
+  const budget=S1.BUDGET_2027+(st?st.total:0);
+  return {r,st,budget,scen:!!(st&&st.total!==0)||r.revenueChange!==0};
+}
 function updateKpis(){
   const sgn=v=>(v>0?"+":"")+money(v);
   const ov={};   // card index -> {lab,val,src}
-  if(activeTab==="t-1"&&LAST.funding){
-    const r=LAST.funding;
-    ov[0]={val:money(r.laterGap),src:"Baseline "+money(r.startGap)};
+  const cb=combined();
+  if(cb.scen){
+    const {r,st}=cb;
+    ov[0]={val:money(r.laterGap),src:"Baseline "+money(ENG.BASE_GAP)};
+    ov[1]={val:money(cb.budget),src:"Baseline "+money(S1.BUDGET_2027)+(st?"; change "+sgn(st.total):"")};
     ov[2]={val:money(r.adjustedRevenue),src:"Baseline "+money(S1.RECURRING_REVENUE)};
-    ov[3]={lab:"Years of fund balance",val:yearsLabel(r.years),src:"Fund balance, end of 2025: "+money(S1.FUND_BALANCE)};
-  } else if((activeTab==="t-3"||activeTab==="t-4")&&LAST.staffing){
-    const r=LAST.staffing;
-    ov[0]={val:money(r.gap),src:"Baseline "+money(ENG.BASE_GAP)};
-    ov[1]={val:money(S1.BUDGET_2027+r.total),src:"Baseline "+money(S1.BUDGET_2027)+"; change "+sgn(r.total)};
     ov[3]={lab:"Years of fund balance",val:yearsLabel(r.years),src:"Fund balance, end of 2025: "+money(S1.FUND_BALANCE)};
   }
   KPIS.forEach((x,i)=>{
@@ -862,9 +896,7 @@ function updateKpis(){
     x.el.classList.toggle("model",!!o); x.el.classList.toggle("updated",!o&&x.upd);
   });
   /* Cost visual: revenue vs cost basis, with the operating gap between them */
-  const f=activeTab==="t-1"&&LAST.funding?LAST.funding:null, st=(activeTab==="t-3"||activeTab==="t-4")&&LAST.staffing?LAST.staffing:null;
-  const v={rev:f?f.adjustedRevenue:S1.RECURRING_REVENUE, budget:st?S1.BUDGET_2027+st.total:S1.BUDGET_2027,
-    gap:f?f.laterGap:st?st.gap:ENG.BASE_GAP, years:f?f.years:st?st.years:ENG.FUND_BALANCE/ENG.BASE_GAP, scen:!!(f||st)};
+  const v={rev:cb.r.adjustedRevenue, budget:cb.budget, gap:cb.r.laterGap, years:cb.r.years, scen:cb.scen};
   const slot=document.querySelector('[data-slot="costviz"]');
   if(slot){ slot.innerHTML=costViz(v);
     $("#costNote").textContent=v.scen?"Scenario view. Baseline gap "+money(ENG.BASE_GAP)+", revenue "+money(S1.RECURRING_REVENUE)+", budget "+money(S1.BUDGET_2027)+".":"Gap = proposed budget minus recurring revenue (Scope Document v2.0, Gateway Form 1)."; }
@@ -1255,11 +1287,9 @@ function spendChart(r){
 function renderShared(){
   const fs=document.querySelector('[data-slot="fundShared"]'), ss=document.querySelector('[data-slot="spendShared"]');
   if(!fs||!ss||!LAST.staffing) return;
-  const fromStaffing=activeTab==="t-3"||activeTab==="t-4"||(LAST.funding&&$("#useStaff")&&$("#useStaff").checked);
-  const fr=activeTab==="t-3"||activeTab==="t-4"||!LAST.funding
-    ?fundingEngine({funding:0,oneTime:false,source:"",pct:0,useStaffing:true,staffingGap:LAST.staffing.gap}):LAST.funding;
-  fundProjection(fs,fr);
-  $("#fundSharedNote").textContent=(activeTab==="t-3"||activeTab==="t-4"||fromStaffing)?"Reflects the staffing and compensation scenario.":"Reflects the funding scenario (baseline until changed).";
+  const cb=combined();
+  fundProjection(fs,cb.r);
+  $("#fundSharedNote").textContent=cb.scen?"Reflects the combined funding, staffing and compensation scenarios.":"Baseline (no scenario changes yet).";
   ss.innerHTML=spendChart(LAST.staffing);
 }
 function runFunding(){
@@ -1288,7 +1318,7 @@ function runFunding(){
   $("#f_src").textContent=s?`${s[0]}: 2024 AFR amount ${money(s[1])}; ${(i.pct>0?"+":"")+Math.round(i.pct*100)}% = ${signed(r.sourceEffect)} per year (recurring).`:"";
   $("#f_src").hidden=!s;
   $("#srcChart").innerHTML=srcChart(r,i);
-  LAST.funding=r; updateKpis(); renderShared();
+  LAST.funding=r; LAST.fundingInput={funding:i.funding,oneTime:i.oneTime,source:i.source,pct:i.pct}; updateKpis(); renderShared();
   return r;
 }
 /* Scenario 1 visual: recurring revenue by source type (2024 AFR amounts) with the scenario's change on top */
@@ -1660,6 +1690,10 @@ async function assistantAvailable(){
   await CONFIG_READY;
   if(!(await assistantAvailable())) return;
   $("#navAssistant").hidden=false;
+  /* "Ask CCFD1 AI" (assistant/viz-panel.js): same Worker and key gate; shares these helpers (read-only). */
+  $("#navVizAssistant").hidden=false;
+  window.CCFD1Ask=Object.freeze({url:()=>ASSISTANT_URL,factsReady:()=>FACTS_READY,AskError,friendly:ASK.friendly,bytesOf,renderAnswer});
+  document.dispatchEvent(new CustomEvent("ccfd1:assistant-ready"));
   form.addEventListener("submit",e=>{e.preventDefault();const q=$("#askIn").value.trim();if(!q||askBusy)return;$("#askIn").value="";askQuestion(q);});
   const panel=$("#assistant");
   panel.classList.add("model");
@@ -1672,5 +1706,9 @@ async function assistantAvailable(){
 showTab("t-overview");
 })();
 </script>
+<!-- Ask CCFD1 AI (loaded last so nothing above changes) -->
+<script src="shared/cad-metrics.js"></script>
+<script src="assistant/viz-tools.js"></script>
+<script src="assistant/viz-panel.js"></script>
 </body>
 </html>
