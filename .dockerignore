@@ -5,6 +5,7 @@
 !config.json
 !shared
 !assistant
+!gis-map
 !datasets
 !assets
 !data/facts.json

@@ -66,6 +66,7 @@ jobs:
       - if: steps.gate.outputs.go == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
+          wranglerVersion: "4.158.0"   # same as worker/package-lock.json; the action's default (3.x) cannot deploy this config
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
