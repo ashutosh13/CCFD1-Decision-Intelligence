@@ -196,7 +196,9 @@
     const withApparatus = new Set(units.map(u => u.org));
     seenOrg.forEach(org => { if (!withApparatus.has(org)) units.push({j: units.length, unit: org, org, recordType: "agency_summary", key: org + "|" + org, isApparatus: false, backfilled: "", anomalies: ""}); });
     const hasResponse = incidents.some((x, i) => gis.records()[i].response);
-    return finish({meta: {period: null, published: true, unlocated: gis.incidentsTotal - incidents.length}, incidents, units, hasDetail: false, hasResponse});
+    /* Optional whole-period hour / weekday counts (gis.timeSummary): not linked to points, so not filterable. */
+    const timeSummary = gis.timeSummary || null;
+    return finish({meta: {period: null, published: true, unlocated: gis.incidentsTotal - incidents.length}, incidents, units, hasDetail: false, hasResponse, timeSummary});
   }
 
   function finish(ds) {
@@ -311,6 +313,19 @@
     const total = Array(7).fill(0); let missing = 0;
     incs.forEach(x => { const d = DOW.indexOf(x.dow); if (d < 0) { missing++; return; } s[x.category][d]++; total[d]++; });
     return {days: DOW, series: s, total, missing};
+  }
+
+  /* Published layer: the same shapes as byHour / byDayOfWeek, from the whole-period summary (all CCFD1 incidents,
+     including unlocated ones). fixed: true = page filters do not apply. null when the summary is not published. */
+  function summaryByHour(ds) {
+    const t = ds.timeSummary; if (!t) return null;
+    const s = Object.fromEntries(CATEGORY_ORDER.map(c => [c, (t.hour[c] || Array(24).fill(0)).slice()]));
+    return {hours: [...Array(24).keys()], series: s, total: s.M.map((_, i) => CATEGORY_ORDER.reduce((a, c) => a + s[c][i], 0)), missing: 0, fixed: true, incidents: t.incidents};
+  }
+  function summaryByDayOfWeek(ds) {
+    const t = ds.timeSummary; if (!t) return null;
+    const s = Object.fromEntries(CATEGORY_ORDER.map(c => [c, (t.dow[c] || Array(7).fill(0)).slice()]));
+    return {days: DOW, series: s, total: s.M.map((_, i) => CATEGORY_ORDER.reduce((a, c) => a + s[c][i], 0)), missing: 0, fixed: true, incidents: t.incidents};
   }
 
   /* Time on calls, by category. Per call = first dispatch -> last clear of in-scope apparatus.
@@ -445,6 +460,6 @@
     DOW, EVENT_TYPE_CATEGORY, CATEGORY_LABEL, CATEGORY_ORDER, SERVICE_AREA, AREA_LABEL, AGENCY, HOME_AGENCY,
     MUTUAL_AID, UNIT_FLAGS, STATIONS, TRAVEL_TIME,
     categoryOf, areaOf, prepare, fromPublished, predicate, filterIncidents, apparatusRows, callMinutes,
-    summary, byHour, byDayOfWeek, timeOnCall, outsideArea, apparatus, mutualAid, assignBands, coverage, run
+    summary, byHour, byDayOfWeek, summaryByHour, summaryByDayOfWeek, timeOnCall, outsideArea, apparatus, mutualAid, assignBands, coverage, run
   };
 });

@@ -40,6 +40,8 @@ const ASK_BACKING = {
 };
 /* What answers each Graphics Agent bubble on the published CAD layer. */
 const VIZ_BACKING = {
+  "Show EMS vs Fire calls by hour of day": { metric: "by_hour", categories: ["Medical (EMS)", "Fire / hazard"], field: "rows" },
+  "Show call volume by day of week": { metric: "by_day_of_week", field: "rows" },
   "Which apparatus is busiest?": { metric: "apparatus" },
   "Show incidents by township": { metric: "by_township" },
   "Compare average time on medical vs fire calls": { metric: "time_on_call", categories: ["Medical (EMS)", "Fire / hazard"] },
@@ -73,13 +75,11 @@ test("every Graphics Agent bubble is answerable on the published CAD layer (no l
     assert.ok(b, `bubble "${q}" has no declared backing; add it to VIZ_BACKING once it is answerable`);
     const out = b.metric ? t.cad_metric(b.metric) : b.projection ? t.scenario_projection(b.projection) : t.compare_scenarios(b.compare);
     assert.notEqual(out.status, "error", `${q}: ${out.error}`);
-    if (b.categories) b.categories.forEach(c => assert.ok(out.result.rows.some(r => r.category === c && r.calls_with_times > 0), `${q}: no timed ${c} calls`));
+    if (b.categories) b.categories.forEach(c => assert.ok(out.result.rows.some(r => b.metric === "by_hour" ? r[c] > 0 : r.category === c && r.calls_with_times > 0), `${q}: no ${c} data`));
     if (b.field) assert.ok((out.result[b.field] || []).length > 0, `${q}: ${b.field} is empty`);
   }
 });
 
-test("the questions QA reported are not offered while their data is unpublished", () => {
-  const all = [...askSuggestions(), ...vizSuggestions()].join(" | ").toLowerCase();
-  assert.doesNotMatch(all, /day of (the )?week/);
-  assert.doesNotMatch(askSuggestions().join(" | ").toLowerCase(), /time on|fire vs ems/);
+test("Ask the data does not offer the questions QA reported (its datasets have no weekday, time or Fire/EMS split)", () => {
+  assert.doesNotMatch(askSuggestions().join(" | ").toLowerCase(), /day of (the )?week|time on|fire vs ems/);
 });

@@ -107,7 +107,14 @@
       if (errs.length) return fail(errs.join("; "));
       const detailFilter = f.start || f.end || f.dow || f.hourFrom != null || f.hourTo != null;
       const responseFilter = f.agency !== Metrics.HOME_AGENCY || !!f.unit;
-      if ((!CAD.hasDetail && (NEEDS_DETAIL.includes(metric) || detailFilter)) ||
+      /* Published layer: hour / weekday come from a whole-period summary (all CCFD1 incidents), which only the
+         category filter can narrow. */
+      const fromSummary = !CAD.hasDetail && !!CAD.timeSummary && NEEDS_DETAIL.includes(metric);
+      if (fromSummary && (detailFilter || responseFilter || f.township || f.area))
+        return fail("Unavailable with these filters: on this site, calls by hour and by day of week are a published whole-period summary " +
+          "of all CCFD1 incidents, which can be split by category only (not by township, area, agency, date, day or hour). Ask again without those filters.",
+          { unavailable: true });
+      if ((!CAD.hasDetail && ((NEEDS_DETAIL.includes(metric) && !fromSummary) || detailFilter)) ||
           (!CAD.hasResponse && (NEEDS_RESPONSE.includes(metric) || responseFilter)))
         return fail("Unavailable: this metric needs the detailed CAD file (data/cad-gis-detail.json), which is not on this site. " +
           (CAD.hasResponse
@@ -145,15 +152,22 @@
           if (CAD.hasResponse) timingNote();
           break;
         }
-        case "by_hour": {
-          const h = Metrics.byHour(CAD, incs);
-          result = { ...common, level: "incident", total_incidents: incs.length, missing_hour: h.missing,
-            rows: catRows(h.series, h.hours.map(x => String(x).padStart(2, "0") + ":00"), "hour") };
-          break;
-        }
+        case "by_hour":
         case "by_day_of_week": {
-          const d = Metrics.byDayOfWeek(CAD, incs);
-          result = { ...common, level: "incident", total_incidents: incs.length, missing_day: d.missing, rows: catRows(d.series, d.days, "day") };
+          const hour = metric === "by_hour";
+          let x = fromSummary ? (hour ? Metrics.summaryByHour(CAD) : Metrics.summaryByDayOfWeek(CAD))
+            : (hour ? Metrics.byHour(CAD, incs) : Metrics.byDayOfWeek(CAD, incs));
+          let total = incs.length;
+          if (fromSummary) {
+            // keep only the requested category; the summary covers every CCFD1 incident, located or not
+            if (f.group) x = { ...x, series: Object.fromEntries(Metrics.CATEGORY_ORDER.map(c => [c, c === f.group ? x.series[c] : x.series[c].map(() => 0)])) };
+            total = Metrics.CATEGORY_ORDER.reduce((a, c) => a + x.series[c].reduce((s, v) => s + v, 0), 0);
+            notes.length = 0;
+            notes.push(`Published whole-period summary: all CCFD1 incidents (${CAD.timeSummary.incidents}), including ${CAD.meta.unlocated || 0} without a CAD location. Only the category filter applies.`);
+          }
+          result = hour
+            ? { ...common, level: "incident", total_incidents: total, missing_hour: x.missing, rows: catRows(x.series, x.hours.map(v => String(v).padStart(2, "0") + ":00"), "hour") }
+            : { ...common, level: "incident", total_incidents: total, missing_day: x.missing, rows: catRows(x.series, x.days, "day") };
           break;
         }
         case "by_township": {

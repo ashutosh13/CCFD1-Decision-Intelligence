@@ -90,17 +90,31 @@ test("unsuitable chart types fall back; unknown tools are refused", () => {
   assert.equal(published.show_chart({ chart_type: "bar", tool: "eval", tool_input: {} }).status, "error");
 });
 
-test("published layer: township and apparatus metrics work; hour / day / date metrics are reported unavailable", () => {
+test("published layer: township, apparatus, hour and weekday metrics work; date filters are reported unavailable", () => {
   const t = published.cad_metric("by_township");
   assert.equal(t.status, "verified");
   assert.equal(t.result.rows.reduce((a, r) => a + r.incidents, 0), GIS.incidentPoints.length);
   // the published response layer (shared/cad-gis.js incidentResponse) carries apparatus and durations
   for (const m of ["apparatus", "logansport_fire", "time_on_call"]) assert.equal(published.cad_metric(m).status, "verified", m);
-  // ...but no clock times or dates
+  // hour / weekday come from the whole-period summary (shared/cad-gis.js timeSummary): all CCFD1 incidents
   for (const m of ["by_hour", "by_day_of_week"]) {
     const o = published.cad_metric(m);
-    assert.equal(o.status, "error"); assert.equal(o.unavailable, true);
+    assert.equal(o.status, "verified", m);
+    assert.equal(o.result.total_incidents, GIS.incidentsTotal, m);
+    assert.equal(o.result.rows.reduce((a, r) => a + r.total, 0), GIS.incidentsTotal, m);
+    assert.equal(o.result.rows.length, m === "by_hour" ? 24 : 7);
+    // ...which only the category filter can narrow
+    const ems = published.cad_metric(m, { category: "ems" }).result;
+    assert.equal(ems.total_incidents, GIS.timeSummary[m === "by_hour" ? "hour" : "dow"].M.reduce((a, v) => a + v, 0));
+    assert.ok(ems.rows.every(r => r.total === r["Medical (EMS)"]));
+    for (const filters of [{ township: "Washington" }, { area: "outside" }, { start: "2026-01-01" }, { day_of_week: "Monday" }]) {
+      const o2 = published.cad_metric(m, filters);
+      assert.equal(o2.status, "error", JSON.stringify(filters)); assert.equal(o2.unavailable, true);
+    }
   }
+  // the hourly totals are the same as the hourly dataset already published on the main page
+  const hourly = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "datasets", "cad_incidents_by_hour.json"), "utf8")).rows;
+  assert.deepEqual(published.cad_metric("by_hour").result.rows.map(r => r.total), hourly.map(r => r.incidents));
   const d = published.cad_metric("summary", { start: "2026-01-01" });
   assert.equal(d.status, "error"); assert.equal(d.unavailable, true);
 });

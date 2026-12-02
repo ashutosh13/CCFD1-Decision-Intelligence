@@ -866,10 +866,14 @@ function renderKPIs(f, s){
     card("Apparatus responses", D ? num(s.apparatusResponses) : "N/A", D ? "Unit responses (not incidents)" : "Needs detailed CAD data", {na: !D});
 }
 
+/* Published layer: hour / weekday come from a whole-period summary that is not linked to map points. */
+const fixedNote = x => x.fixed ? ` Published summary: all ${num(x.incidents)} CCFD1 incidents for the whole CAD period, including ${num(DS.meta.unlocated)} without a location. Map filters do not change this chart.` : "";
+
 function renderHour(f){
   const box = $("#cHourBody");
-  if (!DS.hasDetail) { box.innerHTML = naBox("N/A: incident times are not in the published layer."); return; }
-  const h = M.byHour(DS, CURRENT), m = h.series.M, fi = h.series.F;
+  const h = DS.hasDetail ? M.byHour(DS, CURRENT) : M.summaryByHour(DS);
+  if (!h) { box.innerHTML = naBox("N/A: incident times are not in the published layer."); return; }
+  const m = h.series.M, fi = h.series.F;
   if (!m.some(Boolean) && !fi.some(Boolean)) { box.innerHTML = naBox("No EMS or Fire incidents match these filters."); return; }
   const day = a => a.slice(6, 18).reduce((s, v) => s + v, 0), tot = a => a.reduce((s, v) => s + v, 0);
   const dm = tot(m) ? day(m) / tot(m) * 100 : null, df = tot(fi) ? day(fi) / tot(fi) * 100 : null;
@@ -878,14 +882,14 @@ function renderHour(f){
     lineChart(h.hours, [{name: "EMS", color: CAT("M").color, values: m}, {name: "Fire", color: CAT("F").color, values: fi}],
       {tip: i => `${hh(i)}–${String(i).padStart(2, "0")}:59\n${EMS_LABEL}: ${m[i]}\nFire / hazard: ${fi[i]}`, xLabel: i => String(i).padStart(2, "0"), aria: "EMS and fire incidents by hour of day"}) +
     `<p class="answer">Daytime (06:00–17:59): <b>${fmtPct(dm)}</b> of EMS / Medical calls (${num(day(m))} of ${num(tot(m))}) vs <b>${fmtPct(df)}</b> of Fire / hazard calls (${num(day(fi))} of ${num(tot(fi))}).</p>` +
-    `<p class="note">Incident counts by the hour the call was created. Not plotted: Vehicle accident ${num(tot(h.series.V))}, Other ${num(tot(h.series.O))}, Not yet classified ${num(tot(h.series.U))}.${h.missing ? ` ${num(h.missing)} without a time.` : ""}</p>` +
+    `<p class="note">Incident counts by the hour the call was created. Not plotted: Vehicle accident ${num(tot(h.series.V))}, Other ${num(tot(h.series.O))}, Not yet classified ${num(tot(h.series.U))}.${h.missing ? ` ${num(h.missing)} without a time.` : ""}${fixedNote(h)}</p>` +
     tableView(["Hour", EMS_LABEL, "Fire / hazard", "All incidents"], h.hours.map(i => [hh(i), m[i], fi[i], h.total[i]]));
 }
 
 function renderDow(){
   const box = $("#cDowBody");
-  if (!DS.hasDetail) { box.innerHTML = naBox("N/A: incident dates are not in the published layer."); return; }
-  const d = M.byDayOfWeek(DS, CURRENT);
+  const d = DS.hasDetail ? M.byDayOfWeek(DS, CURRENT) : M.summaryByDayOfWeek(DS);
+  if (!d) { box.innerHTML = naBox("N/A: incident dates are not in the published layer."); return; }
   if (!d.total.some(Boolean)) { box.innerHTML = naBox("No incidents match these filters."); return; }
   const cats = M.CATEGORY_ORDER.filter(c => d.series[c].some(Boolean));
   const stacks = cats.map(c => ({name: M.CATEGORY_LABEL[c], color: CAT(c).color, fill: c === "U" ? "#fff" : CAT(c).color, ring: c === "U" ? "#7B8696" : null, values: d.series[c]}));
@@ -894,6 +898,7 @@ function renderDow(){
   box.innerHTML = legendHTML(cats.map(c => [c === "M" ? EMS_LABEL : M.CATEGORY_LABEL[c], CAT(c).color, c === "U"])) +
     stackedBars(d.days, stacks, {tip: i => `${d.days[i]}: ${num(d.total[i])} incidents\n` + cats.map(c => `${M.CATEGORY_LABEL[c]}: ${d.series[c][i]}`).join("\n"), aria: "Incidents by day of week, stacked by call group"}) +
     `<p class="answer">Busiest: <b>${d.days[top]}</b> (${num(d.total[top])}, ${fmtPct((d.total[top] / avg - 1) * 100)} above the daily average). Quietest: <b>${d.days[low]}</b> (${num(d.total[low])}).</p>` +
+    (d.fixed ? `<p class="note">${fixedNote(d).trim()}</p>` : "") +
     tableView(["Day", ...cats.map(c => M.CATEGORY_LABEL[c]), "All"], d.days.map((day, i) => [day, ...cats.map(c => d.series[c][i]), d.total[i]]));
 }
 

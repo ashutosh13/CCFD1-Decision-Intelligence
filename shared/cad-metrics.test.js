@@ -123,8 +123,31 @@ test("published response layer: one entry per point, durations only, no clock ti
   const s = M.summary(p, p.incidents, {});
   assert.equal(s.apparatusResponses, GIS.incidentResponse.reduce((n, x) => n + x[1].length, 0));
   assert.ok(s.avgCallMin > 0 && s.avgResponseMin > 0);
-  assert.equal(M.byHour(p, p.incidents).missing, p.incidents.length);   // still no hours
+  assert.equal(M.byHour(p, p.incidents).missing, p.incidents.length);   // still no hours on any point
   assert.ok(p.incidents.every(x => x.orgs.has(M.HOME_AGENCY)));
+});
+
+test("published time summary: whole-period counts only, consistent with the published layer", () => {
+  const t = GIS.timeSummary;
+  assert.ok(t, "shared/cad-gis.js timeSummary is built (pipeline/build_gis_time_summary.js)");
+  assert.deepEqual(Object.keys(t).sort(), ["days", "dow", "hour", "incidents", "period", "scope"]);
+  assert.equal(t.incidents, GIS.incidentsTotal);
+  for (const c of M.CATEGORY_ORDER) {
+    assert.equal(t.hour[c].length, 24); assert.equal(t.dow[c].length, 7);
+    [...t.hour[c], ...t.dow[c]].forEach(v => assert.ok(Number.isInteger(v) && v >= 0));
+    // same per-category total both ways, and never fewer than the mapped points of that category
+    const sum = a => a.reduce((s, v) => s + v, 0);
+    assert.equal(sum(t.hour[c]), sum(t.dow[c]), c);
+    assert.ok(sum(t.hour[c]) >= GIS.incidentPoints.filter(p => p[2] === c).length, c);
+  }
+  const p = M.fromPublished(GIS), h = M.summaryByHour(p), d = M.summaryByDayOfWeek(p);
+  assert.equal(h.fixed, true); assert.equal(d.fixed, true);
+  assert.equal(h.total.reduce((a, v) => a + v, 0), GIS.incidentsTotal);
+  assert.equal(d.total.reduce((a, v) => a + v, 0), GIS.incidentsTotal);
+  assert.deepEqual(d.days, M.DOW);
+  // without the summary, both stay N/A
+  const bare = M.fromPublished(Object.assign({}, GIS, {timeSummary: null}));
+  assert.equal(M.summaryByHour(bare), null); assert.equal(M.summaryByDayOfWeek(bare), null);
 });
 
 test("run(): named metrics for tools", () => {
@@ -158,4 +181,7 @@ test("real CAD extract reproduces the dashboard's verified CCFD1 facts", {skip: 
   assert.equal(q.callsWithTimes, d.callsWithTimes);
   assert.ok(Math.abs(q.avgResponseMin - d.avgResponseMin) < 1e-9);
   assert.ok(Math.abs(q.avgCallMin - d.avgCallMin) < 0.1);   // offsets rounded to 0.1 min
+  // the published hour / weekday summary reproduces the detail counts exactly (all CCFD1 incidents)
+  assert.deepEqual(M.summaryByHour(pubDs).series, M.byHour(real, incs).series);
+  assert.deepEqual(M.summaryByDayOfWeek(pubDs).series, M.byDayOfWeek(real, incs).series);
 });
