@@ -1,7 +1,7 @@
-/* CCFD1 "Ask CCFD1 AI" tools: data tools plus structured, validated chart specs.
+/* CCFD1 "Ask Graphics Agent" tools: data tools plus structured, validated chart specs.
 
    Builds on, and never replaces, the existing pieces:
-     assistant/tools.js     the "Ask the data" tools (facts.json + scenario engine), reused unchanged
+     assistant/tools.js     the "Ask Data Agent" tools (facts.json + scenario engine), reused unchanged
      shared/engine.js       the scenario engine (Scenario 1, Scenario 3&4), reused unchanged
      shared/cad-metrics.js  the CAD metric functions behind gis-map/, reused unchanged
 

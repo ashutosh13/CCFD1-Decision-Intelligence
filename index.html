@@ -169,7 +169,7 @@ footer.foot span:last-child{margin-left:auto}
   .content,.top{padding-left:16px;padding-right:16px}
   .search{min-width:0;flex:1 1 100%}
 }
-/* Tabs: Overview, Scenarios 1-5, Ask the data. The nav selects which pane shows in the bottom part. */
+/* Tabs: Overview, Scenarios 1-5, Ask Data Agent. The nav selects which pane shows in the bottom part. */
 .nav a[data-tab]{cursor:pointer}
 .kpi.model{border-color:#B26A00;box-shadow:inset 0 3px 0 #B26A00}
 .desc{margin:0;font-size:13px;color:var(--muted)}
@@ -335,7 +335,7 @@ footer.foot span:last-child{margin-left:auto}
   .topstrip .slot>svg{max-height:380px}
   .mapside .mapnote{margin:0}
 }
-/* "Ask CCFD1 AI" section (assistant/viz-panel.js); scoped to #ai-viz */
+/* "Ask Graphics Agent" section (assistant/viz-panel.js); scoped to #ai-viz */
 #ai-viz .msgs{max-height:760px}
 #ai-viz .msg.aiviz-answer{max-width:100%;width:100%}
 #ai-viz .aiviz-group{font-size:12px;color:var(--muted);font-weight:600;align-self:center}
@@ -375,8 +375,8 @@ footer.foot span:last-child{margin-left:auto}
         <li><a href="#t-3" data-tab="t-3" aria-current="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.3 2.7-6 6-6s6 2.7 6 6zm12.5 0c0-2-.6-3.8-1.7-5.2A5 5 0 0 1 22 18v1z"/></svg>Staffing</a></li>
         <li><a href="#t-4" data-tab="t-4" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Compensation and Benefits</a></li>
         <li><a href="gis-map/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Open Full Map</a></li>
-        <li id="navAssistant" hidden><a href="#t-6" data-tab="t-6" aria-current="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v12H8l-4 4z"/></svg>Ask the data</a></li>
-        <li id="navVizAssistant" hidden><a href="#t-7" data-tab="t-7" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Ask CCFD1 AI</a></li>
+        <li id="navAssistant" hidden><a href="#t-6" data-tab="t-6" aria-current="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v12H8l-4 4z"/></svg>Ask Data Agent</a></li>
+        <li id="navVizAssistant" hidden><a href="#t-7" data-tab="t-7" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Ask Graphics Agent</a></li>
       </ul>
     </nav>
     <div class="side-foot">Prototype for Cass County Fire District No. 1.<br>Figures trace to the project source log.</div>
@@ -561,9 +561,9 @@ footer.foot span:last-child{margin-left:auto}
             </div></div></div>
         </section>
       </div>
-      <div class="tabpane" id="t-6" role="tabpanel" aria-label="Ask the data" hidden>
+      <div class="tabpane" id="t-6" role="tabpanel" aria-label="Ask Data Agent" hidden>
         <section class="panel" id="assistant">
-          <header><h2>Ask the data</h2></header>
+          <header><h2>Ask Data Agent</h2></header>
           <div class="body"><div class="slot" data-slot="assistant" style="min-height:0">
             <div class="askwrap" id="askWrap" data-pane="off">
             <div class="chat">
@@ -585,10 +585,10 @@ footer.foot span:last-child{margin-left:auto}
             </div></div></div>
         </section>
       </div>
-      <!-- Ask CCFD1 AI: chat + data-driven charts (assistant/viz-panel.js, assistant/viz-tools.js) -->
-      <div class="tabpane" id="t-7" role="tabpanel" aria-label="Ask CCFD1 AI" hidden>
+      <!-- Ask Graphics Agent: chat + data-driven charts (assistant/viz-panel.js, assistant/viz-tools.js) -->
+      <div class="tabpane" id="t-7" role="tabpanel" aria-label="Ask Graphics Agent" hidden>
         <section class="panel" id="ai-viz">
-          <header><h2>Ask CCFD1 AI</h2><span class="tag">Not connected</span></header>
+          <header><h2>Ask Graphics Agent</h2><span class="tag">Not connected</span></header>
           <div class="body">
             <p class="note" style="margin:0 0 10px">Ask questions about CCFD1 operational, GIS, financial, and scenario data and generate data-driven visualizations.</p>
             <div class="chat">
@@ -596,7 +596,7 @@ footer.foot span:last-child{margin-left:auto}
                 <div class="msg bot">Ask about incidents, apparatus, townships, finances, or the scenarios. Charts are drawn from the dashboard's own data and scenario engine; projected values are labelled.</div>
               </div>
               <div class="suggest" id="aivSuggest"></div>
-              <form class="ask" id="aivForm"><input id="aivIn" placeholder="Show EMS calls by hour of day" aria-label="Question for Ask CCFD1 AI"><button type="submit">Ask</button></form>
+              <form class="ask" id="aivForm"><input id="aivIn" placeholder="Show EMS calls by hour of day" aria-label="Question for Ask Graphics Agent"><button type="submit">Ask</button></form>
               <p class="note" style="margin:0">Answers are generated by Claude. Every chart number comes from validated project data or the scenario engine, never from the AI; check cited sources.</p>
             </div>
           </div>
@@ -632,7 +632,7 @@ footer.foot span:last-child{margin-left:auto}
 <script src="assistant/tools.js"></script>
 <script>
 (async()=>{
-/* "Ask the data" assistant: Cloudflare Worker that forwards to Claude (see worker/README.md).
+/* "Ask Data Agent" assistant: Cloudflare Worker that forwards to Claude (see worker/README.md).
    The URL comes from config.json (written by run.py when it deploys the Worker). Empty = panel hidden. */
 let ASSISTANT_URL = "";
 const CONFIG_READY = fetch("config.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}))
@@ -917,7 +917,7 @@ function costViz(v){
   return `<svg viewBox="0 0 ${W} 196" role="img" aria-label="Recurring revenue ${money(v.rev)}, proposed budget ${money(v.budget)}, operating ${surplus?"surplus":"gap"} ${money(Math.abs(v.gap))}">${g}</svg>`;
 }
 
-/* ---------- Tabs: Overview, Scenarios 1-5, Ask the data ---------- */
+/* ---------- Tabs: Overview, Scenarios 1-5, Ask Data Agent ---------- */
 const TABS=[...document.querySelectorAll("#nav a[data-tab]")];
 function showTab(id){
   if(!document.getElementById(id)) id="t-overview";
@@ -1443,7 +1443,7 @@ let FACTS_READY=Promise.resolve(null);   // resolves to the facts.json document,
     .catch(e=>{FACTS_ERR=e.message; console.info("facts.json not loaded ("+e.message+"); serve the page over http to enable the source check."); return null;});
 })();
 
-/* ---------- "Ask the data" assistant ----------
+/* ---------- "Ask Data Agent" assistant ----------
    The browser holds the conversation (this session only, never stored) and runs the tools from
    assistant/tools.js; the Worker at ASSISTANT_URL adds the model, system prompt and tool list and
    forwards to Claude. Assistant turns are sent back exactly as received (thinking blocks included). */
@@ -1691,7 +1691,7 @@ async function assistantAvailable(){
   await CONFIG_READY;
   if(!(await assistantAvailable())) return;
   $("#navAssistant").hidden=false;
-  /* "Ask CCFD1 AI" (assistant/viz-panel.js): same Worker and key gate; shares these helpers (read-only). */
+  /* "Ask Graphics Agent" (assistant/viz-panel.js): same Worker and key gate; shares these helpers (read-only). */
   $("#navVizAssistant").hidden=false;
   window.CCFD1Ask=Object.freeze({url:()=>ASSISTANT_URL,factsReady:()=>FACTS_READY,AskError,friendly:ASK.friendly,bytesOf,renderAnswer});
   document.dispatchEvent(new CustomEvent("ccfd1:assistant-ready"));
@@ -1707,7 +1707,7 @@ async function assistantAvailable(){
 showTab("t-overview");
 })();
 </script>
-<!-- Ask CCFD1 AI (loaded last so nothing above changes) -->
+<!-- Ask Graphics Agent (loaded last so nothing above changes) -->
 <script src="shared/cad-metrics.js"></script>
 <script src="assistant/viz-tools.js"></script>
 <script src="assistant/viz-panel.js"></script>

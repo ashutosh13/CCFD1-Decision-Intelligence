@@ -1,6 +1,6 @@
 # CCFD1 Decision Intelligence Dashboard — Data Dictionary
 
-Describes what [index.html](index.html) and the "Ask the data" assistant actually use today, and
+Describes what [index.html](index.html) and the "Ask Data Agent" assistant actually use today, and
 how that relates to the planned SQLite store ([pipeline/schema.sql](pipeline/schema.sql)).
 
 Every dashboard number carries a source and a **status**, and the assistant must cite them.
@@ -108,7 +108,7 @@ Both are planning comparisons, not forecasts. Rates are gross, before circuit-br
 | `gap.scenario2` | Scenario 2 (township contributions, service agreements) | Agreements, township populations and levies, township incident demand and costs |
 | `gap.scenario5` | Scenario 5 (levy controls, circuit-breaker caps) | Maximum levy and growth limits, caps and credits by property class, net assessed value |
 
-## 6. "Ask the data" assistant
+## 6. "Ask Data Agent" assistant
 
 Cloudflare Worker ([worker/](worker/)) holds the model (`claude-haiku-5-5`), system prompt and tool
 list; the browser runs the tools. Tools: `get_fact`, `search_facts`, `list_datasets`, `query_dataset`,

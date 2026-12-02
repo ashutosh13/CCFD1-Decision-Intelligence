@@ -1,6 +1,6 @@
-/* "Ask CCFD1 AI" panel on index.html (section #ai-viz, below "Ask the data").
+/* "Ask Graphics Agent" panel on index.html (section #ai-viz, below "Ask Data Agent").
 
-   Same architecture as "Ask the data": the browser holds the conversation and runs the tools;
+   Same architecture as "Ask Data Agent": the browser holds the conversation and runs the tools;
    the existing Cloudflare Worker forwards to Claude. This panel posts to the Worker's /viz route,
    which adds its own fixed system prompt and tool list (assistant/viz-tools.js).
 
@@ -11,7 +11,7 @@
 
    The page's main script runs inside an async wrapper, so it shares its helpers through
    window.CCFD1Ask ({ url, factsReady, AskError, friendly, bytesOf, renderAnswer }) and fires
-   "ccfd1:assistant-ready" once the Worker reports a working key (the same gate as "Ask the data").
+   "ccfd1:assistant-ready" once the Worker reports a working key (the same gate as "Ask Data Agent").
    This panel wires itself up on that event; until then its tab stays hidden. */
 (function () {
   "use strict";

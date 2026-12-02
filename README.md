@@ -1,6 +1,6 @@
 # CCFD1 Decision Intelligence
 
-A static dashboard (GitHub Pages) with an optional "Ask the data" assistant (a small Cloudflare Worker that
+A static dashboard (GitHub Pages) with an optional "Ask Data Agent" assistant (a small Cloudflare Worker that
 calls the Claude API so the key never reaches the browser).
 
 ## Two ways to run it

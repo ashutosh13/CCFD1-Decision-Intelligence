@@ -1,5 +1,5 @@
-// "Ask CCFD1 AI" route (POST /viz) tests: plain Node (node --test), global fetch mocked; no key, no network.
-// The "Ask the data" route (POST /) is covered unchanged by worker.test.mjs.
+// "Ask Graphics Agent" route (POST /viz) tests: plain Node (node --test), global fetch mocked; no key, no network.
+// The "Ask Data Agent" route (POST /) is covered unchanged by worker.test.mjs.
 import test, { beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import worker, { MODEL, VIZ_MAX_BODY_BYTES, MAX_BODY_BYTES, ALLOWED_ORIGINS, _resetMemoryRateLimit } from "../src/index.js";

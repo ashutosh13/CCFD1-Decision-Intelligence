@@ -1,4 +1,4 @@
-/* CCFD1 "Ask the data" assistant tools.
+/* CCFD1 "Ask Data Agent" assistant tools.
    Pure functions over data/facts.json and shared/engine.js. Every tool returns
      { result, sources: [fact ids], status }
    where status is one of "verified" | "partner_stated" | "model_output" | "placeholder"

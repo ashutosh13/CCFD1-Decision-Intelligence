@@ -18,7 +18,7 @@ const text =
   "// Run `npm run sync-tools` after changing TOOL_SCHEMAS; `npm run deploy` refuses to deploy a stale copy.\n" +
   `export const TOOL_SCHEMAS = ${JSON.stringify(TOOL_SCHEMAS, null, 2)};\n`;
 
-// "Ask CCFD1 AI" (POST /viz) tool list: the fact and scenario tools above plus the viz tools, from assistant/viz-tools.js.
+// "Ask Graphics Agent" (POST /viz) tool list: the fact and scenario tools above plus the viz tools, from assistant/viz-tools.js.
 const { VIZ_TOOL_SCHEMAS } = require(path.join(here, "..", "..", "assistant", "viz-tools.js"));
 const vizTarget = path.join(here, "..", "src", "viz-tool-schemas.js");
 const vizText =
