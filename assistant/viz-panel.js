@@ -245,7 +245,7 @@
   function kpis(s) {
     return `<div class="aiviz-kpis">` + s.kpis.map(k => `<div class="kpi"><span class="label">${esc(k.label)}</span>` +
       `<span class="value">${esc(k.text || (k.signed ? signed(k.value, k.unit) : fmt(k.value, k.unit)))}</span>` +
-      (k.kind ? `<span class="src">${esc(k.kind === "projected" ? "Projected (model output)" : k.kind === "scenario" ? "Scenario (model output)" : "Actual")}</span>` : "") + `</div>`).join("") + `</div>`;
+      (k.kind ? `<span class="src">${esc(k.kind === "projected" ? "Projected (model output)" : k.kind === "scenario" ? "Modeled (model output)" : "Actual")}</span>` : "") + `</div>`).join("") + `</div>`;
   }
   function table(s) {
     const t = s.table, units = t.units || [];
@@ -288,7 +288,7 @@
     catch { card.innerHTML = `<p class="note">The chart could not be drawn. The answer above is unaffected.</p>`; return card; }
     const badges = spec.valueLabels.map(l => `<span class="aiviz-badge ${l.toLowerCase()}">${esc(l)}</span>`).join("");
     const meta = [];
-    if (spec.scenarioName) meta.push(`<b>Scenario:</b> ${esc(spec.scenarioName)}`);
+    if (spec.scenarioName) meta.push(`<b>Case:</b> ${esc(spec.scenarioName)}`);
     if (spec.baselineName) meta.push(`<b>Baseline:</b> ${esc(spec.baselineName)}`);
     if (spec.projectionPeriod) meta.push(`<b>Projection period:</b> ${esc(spec.projectionPeriod)}`);
     if (spec.period) meta.push(`<b>Period:</b> ${esc(spec.period)}`);
@@ -303,7 +303,7 @@
       (spec.visualizationType !== "table" ? `<details><summary>Show data table</summary>${table(spec)}</details>` : "") +
       (spec.assumptions.length ? `<details><summary>Assumptions (${spec.assumptions.length})</summary><ul>${spec.assumptions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></details>` : "") +
       (extra.length ? `<details><summary>Notes</summary><ul>${extra.map(a => `<li>${esc(a)}</li>`).join("")}</ul></details>` : "") +
-      (spec.dataType === "projected" || spec.dataType === "scenario" ? `<p class="note" style="margin:4px 0 0">Model output from the dashboard's scenario engine: a planning comparison, not a forecast or a historical actual.</p>` : "") +
+      (spec.dataType === "projected" || spec.dataType === "scenario" ? `<p class="note" style="margin:4px 0 0">Model output from the dashboard's cost engine: a planning comparison, not a forecast or a historical actual.</p>` : "") +
       (spec.mapLink && /^gis-map\/(#[\w=&%.+-]*)?$/.test(spec.mapLink) ? `<a class="aiviz-map" href="${esc(spec.mapLink)}">Open these filters on the GIS map</a>` : "");
     return card;
   }
