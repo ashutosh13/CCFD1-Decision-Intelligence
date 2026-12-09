@@ -207,10 +207,10 @@ footer.foot span:last-child{margin-left:auto}
 /* Scenario "Reset to defaults": button top-right of the control column, changed-from-default line under the controls */
 .scnhead{display:flex;align-items:flex-start;gap:12px}
 .scnhead .desc{flex:1;min-width:0}
-.resetbtn{flex:none;margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--navy-2);border-radius:6px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
-.resetbtn:hover:not(:disabled){border-color:var(--blue)}
+.resetbtn{flex:none;margin-left:auto;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:6px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.resetbtn:hover:not(:disabled){background:var(--navy-2);border-color:var(--navy-2)}
 .resetbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.resetbtn:disabled{opacity:.55;cursor:default}
+.resetbtn:disabled{background:#fff;border-color:var(--line);color:var(--navy-2);font-weight:400;opacity:.55;cursor:default}
 .scn .scnstate{margin:0}
 .scnstate.changed{color:#8A5A00}
 .scnstate.done{color:var(--ok);font-weight:600}
