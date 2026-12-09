@@ -196,7 +196,7 @@ footer.foot span:last-child{margin-left:auto}
 .scn{gap:18px}
 .scn.split{gap:22px}
 .scn.split>.scn{border:1px solid var(--line);border-radius:12px;padding:20px;background:#FBFCFE;align-content:start;gap:16px}
-.scn.split>.scn>div:not(.result):not(.cchart):not(.ctrls),
+.scn.split>.scn>div:not(.result):not(.cchart):not(.ctrls):not(.scnhead),
 .scn.split>.scn>.ctrls:not(:has(.result)),
 .scn.split>.scn>label.toggle{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff}
 .scn .ctrls{gap:16px 20px}
@@ -204,6 +204,17 @@ footer.foot span:last-child{margin-left:auto}
 .scn.split .ctrls{grid-template-columns:1fr}
 .scn.split .result{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:1500px){.scn.split .result{grid-template-columns:1fr}}
+/* Scenario "Reset to defaults": button top-right of the control column, changed-from-default line under the controls */
+.scnhead{display:flex;align-items:flex-start;gap:12px}
+.scnhead .desc{flex:1;min-width:0}
+.resetbtn{flex:none;margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--navy-2);border-radius:6px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.resetbtn:hover:not(:disabled){border-color:var(--blue)}
+.resetbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.resetbtn:disabled{opacity:.55;cursor:default}
+.scn .scnstate{margin:0}
+.scnstate.changed{color:#8A5A00}
+.scnstate.done{color:var(--ok);font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .scn input[type=range]{margin-top:8px}
 .scn input.exact{margin-top:10px}
 .result{border:1px solid var(--line);padding:16px;gap:14px 18px}
@@ -445,7 +456,8 @@ footer.foot span:last-child{margin-left:auto}
           <div class="body"><div class="slot" data-slot="fundingScenario" style="min-height:0">
             <div class="scn split">
               <div class="scn">
-                <p class="desc">Add new funding or change an existing revenue source.</p>
+                <div class="scnhead"><p class="desc">Add new funding or change an existing revenue source.</p>
+                  <button type="button" class="resetbtn" data-reset="funding" aria-label="Reset Funding and Revenue scenario to defaults">Reset to defaults</button></div>
                 <div><label for="fund">Additional funding (new money), $ per year <output id="fundO">$0</output></label>
                   <input type="range" id="fund" min="-500000" max="1000000" step="25000" value="0">
                   <input type="number" id="fundN" class="exact" min="-500000" max="1000000" step="1" value="0" aria-label="Funding change, exact dollars"></div>
@@ -466,6 +478,7 @@ footer.foot span:last-child{margin-left:auto}
                     <input type="range" id="srcPct" min="-50" max="50" step="1" value="0"></div>
                 </div>
                 <label class="toggle"><input type="checkbox" id="useStaff"> Start from the staffing gap</label>
+                <p class="note scnstate" id="state-funding"></p>
               </div>
               <div class="scn">
                 <div class="result">
@@ -492,13 +505,16 @@ footer.foot span:last-child{margin-left:auto}
           <div class="body"><div class="slot" data-slot="staffingScenario" style="min-height:0">
             <div class="scn split">
               <div class="scn">
-                <p class="desc">Staff 5 posts instead of 4.</p>
+                <div class="scnhead"><p class="desc">Staff 5 posts instead of 4.</p>
+                  <button type="button" class="resetbtn" data-reset="staffing" aria-label="Reset Staffing scenario to defaults">Reset to defaults</button></div>
                 <div><label for="posts">Posts staffed, proposed <output id="postsO">5</output></label>
                   <input type="range" id="posts" min="3" max="6" step="1" value="5"></div>
                 <div class="ctrls">
                   <div class="result"><div class="wide"><span>Hours to staff per year</span><b id="hoursO">–</b><em class="sub" id="hoursSub"></em></div></div>
                   <div class="result"><div class="wide"><span>Overtime hours worked last year</span><b id="otLastO">–</b><em class="sub" id="otLastSub"></em></div></div>
                 </div>
+                <p class="note" style="margin:0">Benefit settings on the <a href="#t-4" data-goto="t-4">Compensation tab</a> also affect this result.</p>
+                <p class="note scnstate" id="state-staffing"></p>
               </div>
               <div class="scn">
                 <div class="result">
@@ -525,7 +541,8 @@ footer.foot span:last-child{margin-left:auto}
           <div class="body"><div class="slot" data-slot="scenario" style="min-height:0">
             <div class="scn split">
               <div class="scn">
-                <p class="desc">Change base salary, the PERF 77 employer rate and the health premium per employee. Only base (first-class) salary is pensionable: a raise costs the salary plus the PERF share on top, while overtime, allowances and health premiums carry no pension cost. Per the partner, overtime is never zero: this view assumes each firefighter works about the same overtime as last year (164 hrs), costed at the proposed salary.</p>
+                <div class="scnhead"><p class="desc">Change base salary, the PERF 77 employer rate and the health premium per employee. Only base (first-class) salary is pensionable: a raise costs the salary plus the PERF share on top, while overtime, allowances and health premiums carry no pension cost. Per the partner, overtime is never zero: this view assumes each firefighter works about the same overtime as last year (164 hrs), costed at the proposed salary.</p>
+                  <button type="button" class="resetbtn" data-reset="comp" aria-label="Reset Compensation and Benefits scenario to defaults">Reset to defaults</button></div>
                 <div class="ctrls">
                 <div><label for="sal">Base salary adjustment <output id="salO">0%</output></label>
                   <input type="range" id="sal" min="-10" max="10" step="0.5" value="0"></div>
@@ -535,6 +552,7 @@ footer.foot span:last-child{margin-left:auto}
                   <input type="range" id="prem" min="0" max="30000" step="1000" value="10000"></div>
                 <label class="toggle"><input type="checkbox" id="perf" checked> Fund PERF 77</label>
                 </div>
+                <p class="note scnstate" id="state-comp"></p>
               </div>
               <div class="scn">
                 <div class="result">
@@ -618,6 +636,7 @@ footer.foot span:last-child{margin-left:auto}
       </div>
     </main>
 
+    <p id="scnLive" class="sr-only" role="status"></p>
     <footer class="foot">
       <span>Prototype. <span class="key">Green outline = real data.</span> <span class="key model">Amber outline = model output from the team cost engine.</span> No outline = sample or not connected.</span>
       <span id="footUpdated">Last updated: –</span>
@@ -1104,6 +1123,75 @@ if(!EMBEDS.map){ buildServiceMap(document.querySelector('[data-slot="map"]')); }
    never disagree. This page only reads the controls and displays the results. */
 const {ENG,S1,PERF,costEngine,fundingEngine,defaultFirefighters,yearsLabel}=window.CCFD1Engine;
 
+/* ---------- Scenario control defaults and "Reset to defaults" ----------
+   SCENARIO_DEFAULTS is the one place the scenario controls' starting positions live, in control units (dollars,
+   percent, posts). It is converted from the engine's DEFAULTS, which the facts check and the assistant also use,
+   so the page, the reset buttons and the assistant cannot drift apart. It is written into every control on load
+   (value and defaultValue, overriding the markup's value attributes) and again by each tab's Reset button. */
+const SCENARIO_DEFAULTS=(({staffing:s,funding:f})=>Object.freeze({
+  fund:f.funding, fundType:f.oneTime?"onetime":"recurring", srcSel:f.source, srcPct:Math.round(f.pct*100), useStaff:f.useStaffing,
+  posts:s.posts, perf:s.perf, perfRate:Math.round(s.perfRate*1000)/10, prem:s.premium, sal:Math.round(s.adj*1000)/10
+}))(window.CCFD1Engine.DEFAULTS);
+const SCENARIO_TABS={
+  funding:{pane:"t-1",name:"Funding and Revenue",focus:"fund",keys:["fund","fundType","srcSel","srcPct","useStaff"]},
+  staffing:{pane:"t-3",name:"Staffing",focus:"posts",keys:["posts"]},
+  comp:{pane:"t-4",name:"Compensation and Benefits",focus:"sal",keys:["perf","perfRate","prem","sal"]}
+};
+const signedPct=v=>(v>0?"+":"")+v+"%", onOff=v=>v?"on":"off";
+const SCENARIO_CTRL={   // label and display format for the "Changed from default" line
+  fund:{label:"Funding",fmt:v=>(v>0?"+":"")+money(v)}, fundType:{label:"Type",fmt:v=>v==="onetime"?"One-time":"Recurring"},
+  srcSel:{label:"Source",fmt:v=>v&&S1.SOURCES[v]?S1.SOURCES[v][0]:"None"}, srcPct:{label:"Source change",fmt:signedPct},
+  useStaff:{label:"Start from staffing gap",fmt:onOff}, posts:{label:"Posts",fmt:String},
+  perf:{label:"PERF",fmt:onOff}, perfRate:{label:"PERF rate",fmt:v=>v+"%"}, prem:{label:"Health premium",fmt:v=>money(v)}, sal:{label:"Salary",fmt:signedPct}
+};
+function readCtrl(k){
+  if(k==="fund") return +$("#fundN").value||0;   // the exact-dollar box is what runFunding reads
+  if(k==="fundType") return $("#fundOne").checked?"onetime":"recurring";
+  const e=$("#"+k); return e.type==="checkbox"?e.checked:e.tagName==="SELECT"?e.value:+e.value;
+}
+function writeCtrl(k,v){
+  if(k==="fund"){ ["fund","fundN"].forEach(id=>{const e=$("#"+id); e.defaultValue=v; e.value=v;}); return; }
+  if(k==="fundType"){ [["fundRec","recurring"],["fundOne","onetime"]].forEach(([id,t])=>{const e=$("#"+id); e.defaultChecked=e.checked=v===t;}); return; }
+  const e=$("#"+k);
+  if(e.type==="checkbox") e.defaultChecked=e.checked=v;
+  else if(e.tagName==="SELECT") [...e.options].forEach(o=>{o.defaultSelected=o.selected=o.value===v;});
+  else { e.defaultValue=v; e.value=v; }
+}
+const ctrlPresent=k=>!!$(k==="fund"?"#fundN":k==="fundType"?"#fundOne":"#"+k);
+const sameVal=(a,b)=>typeof a==="number"&&typeof b==="number"?Math.abs(a-b)<1e-9:a===b;
+function changedKeys(tab){ return SCENARIO_TABS[tab].keys.filter(k=>ctrlPresent(k)&&!sameVal(readCtrl(k),SCENARIO_DEFAULTS[k])); }
+const RESET_DONE={}, RESET_TIMER={};
+/* Called at the end of runScenario and runFunding, so it follows every control change */
+function updateResetState(){
+  Object.keys(SCENARIO_TABS).forEach(tab=>{
+    const btn=document.querySelector(`[data-reset="${tab}"]`), st=$("#state-"+tab); if(!btn||!st) return;
+    const ch=changedKeys(tab);
+    if(ch.length){ RESET_DONE[tab]=false; clearTimeout(RESET_TIMER[tab]); }
+    btn.disabled=!ch.length;
+    st.classList.toggle("changed",ch.length>0); st.classList.toggle("done",!ch.length&&!!RESET_DONE[tab]);
+    st.textContent=ch.length?"Changed from default: "+ch.map(k=>`${SCENARIO_CTRL[k].label} ${SCENARIO_CTRL[k].fmt(SCENARIO_DEFAULTS[k])} → ${SCENARIO_CTRL[k].fmt(readCtrl(k))}`).join(", ")
+      :RESET_DONE[tab]?"Reset to defaults":"Showing defaults";
+  });
+}
+function resetScenario(tab){
+  const t=SCENARIO_TABS[tab];
+  t.keys.forEach(k=>{ if(ctrlPresent(k)) writeCtrl(k,SCENARIO_DEFAULTS[k]); });
+  RESET_DONE[tab]=true; clearTimeout(RESET_TIMER[tab]);
+  RESET_TIMER[tab]=setTimeout(()=>{RESET_DONE[tab]=false; updateResetState();},2500);
+  /* Re-run what the controls call: staffing and compensation controls fire runScenario then runFunding; funding controls fire runFunding */
+  if(tab!=="funding") runScenario();
+  runFunding();
+  updateResetState();
+  const p=document.querySelector("#"+t.pane+" .panel"); if(p){ p.classList.remove("flash"); void p.offsetWidth; p.classList.add("flash"); }
+  const live=$("#scnLive"); if(live) live.textContent=t.name+" scenario reset to defaults.";
+  const f=$("#"+t.focus); if(f) f.focus();   // the Reset button is now disabled, so move focus to the tab's first control
+}
+Object.keys(SCENARIO_DEFAULTS).forEach(k=>{ if(ctrlPresent(k)) writeCtrl(k,SCENARIO_DEFAULTS[k]); });   // page load
+document.querySelectorAll("[data-reset]").forEach(b=>b.addEventListener("click",()=>resetScenario(b.dataset.reset)));
+document.querySelectorAll("a[data-goto]").forEach(a=>a.addEventListener("click",e=>{
+  e.preventDefault(); showTab(a.dataset.goto); const t=Object.values(SCENARIO_TABS).find(x=>x.pane===a.dataset.goto), f=t&&$("#"+t.focus); if(f) f.focus();
+}));
+
 /* ---------- Scenario: staffing and compensation cost engine (spec v3) ---------- */
 function staffingInput(){
   const posts=+$("#posts").value;
@@ -1145,7 +1233,7 @@ function runScenario(ev){
   $("#perfChart").innerHTML=perfChart(pp,i);
   const pr=PERF.EMPLOYER_RATES, d0=pr.find(x=>x[0]===PERF.DEFAULT_YEAR), nx=pr.find(x=>x[0]===PERF.DEFAULT_YEAR+1);
   $("#perfYearNote").textContent="The rate rises every year: "+pr.map(x=>x[0]+" "+x[1].toFixed(1)+"%").join(", ")+". The proposed rate starts at the "+d0[0]+" rate"+(nx?"; the "+nx[0]+" rate adds "+money(Math.round(pp.salary*(nx[1]-d0[1])/100))+" per firefighter at this salary.":".");
-  LAST.staffing=r3; updateKpis(); renderShared();
+  LAST.staffing=r3; updateKpis(); renderShared(); updateResetState();
 }
 /* Scenario 3 visual: firefighters needed to cover the posts (FTE) vs. firefighters employed, today and in the scenario */
 function staffChart(r,i){
@@ -1319,7 +1407,7 @@ function runFunding(){
   $("#f_src").textContent=s?`${s[0]}: 2024 AFR amount ${money(s[1])}; ${(i.pct>0?"+":"")+Math.round(i.pct*100)}% = ${signed(r.sourceEffect)} per year (recurring).`:"";
   $("#f_src").hidden=!s;
   $("#srcChart").innerHTML=srcChart(r,i);
-  LAST.funding=r; LAST.fundingInput={funding:i.funding,oneTime:i.oneTime,source:i.source,pct:i.pct}; updateKpis(); renderShared();
+  LAST.funding=r; LAST.fundingInput={funding:i.funding,oneTime:i.oneTime,source:i.source,pct:i.pct}; updateKpis(); renderShared(); updateResetState();
   return r;
 }
 /* Scenario 1 visual: recurring revenue by source type (2024 AFR amounts) with the scenario's change on top */
